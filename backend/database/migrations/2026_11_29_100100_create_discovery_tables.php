@@ -62,6 +62,9 @@ return new class extends Migration
         Schema::create('configuration_files', function (Blueprint $table) {
             $table->id();
             $table->string('path')->unique();
+            // sites-enabled/x is usually a symlink, edits have to go to the real file
+            $table->string('real_path')->nullable();
+            $table->boolean('is_symlink')->default(false);
             $table->string('ownership')->default('discovered')->index(); // managed | discovered | external
             $table->string('role')->default('other')->index(); // main | site | snippet | upstream | hook | php_pool | auth | other
             $table->string('sha256', 64)->nullable();

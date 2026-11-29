@@ -162,6 +162,9 @@ func tail(f *os.File, res ReadResult, end int64, want int, match func(string) bo
 		collected[i], collected[j] = collected[j], collected[i]
 	}
 	res.Lines = collected
+	if res.Lines == nil {
+		res.Lines = []Line{} // json [] not null
+	}
 	res.EndOffset = end
 	return res, nil
 }
@@ -213,6 +216,9 @@ func readGzip(f *os.File, res ReadResult, want int, match func(string) bool) (Re
 		ring = append(ring, Line{Offset: n, Text: t})
 	}
 	res.Lines = ring
+	if res.Lines == nil {
+		res.Lines = []Line{}
+	}
 	res.Exhausted = true
 	return res, nil
 }

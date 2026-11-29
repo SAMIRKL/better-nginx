@@ -188,6 +188,18 @@ func (a *App) Register(r *ops.Registry) {
 		}
 		return files.List(a.Policy, kind, p.Dir)
 	}))
+	type treeParams struct {
+		Dir        string `json:"dir"`
+		MaxDepth   int    `json:"max_depth"`
+		MaxEntries int    `json:"max_entries"`
+	}
+	r.Add("file.tree", 0, h(func(ctx context.Context, p treeParams) (any, error) {
+		entries, truncated, err := files.Tree(a.Policy, p.Dir, p.MaxDepth, p.MaxEntries)
+		if err != nil {
+			return nil, err
+		}
+		return map[string]any{"entries": entries, "truncated": truncated}, nil
+	}))
 	r.Add("config.deploy", 180*time.Second, h(func(ctx context.Context, p files.DeployParams) (any, error) {
 		return a.Deployer.Deploy(ctx, p)
 	}))

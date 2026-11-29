@@ -1,0 +1,6 @@
+# disabled a while ago, kept around. not in sites-enabled
+server {
+    listen 80;
+    server_name old-landing.test;
+    root /var/www/old-landing;
+}

@@ -1,0 +1,913 @@
+{
+    "nginx.detect []": {
+        "install": {
+            "found": true,
+            "binary": "/usr/sbin/nginx",
+            "conf_path": "/etc/nginx/nginx.conf",
+            "conf_dir": "/etc/nginx",
+            "prefix": "/usr/share/nginx",
+            "found_via": "process",
+            "build": {
+                "version": "1.24.0",
+                "edition": "oss",
+                "built_with": "OpenSSL 3.0.13 30 Jan 2024",
+                "tls_sni": true,
+                "configure_args": [
+                    "--with-cc-opt=-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=/usr/src/nginx-1.24.0-2ubuntu7.21 -fPIC -Wdate-time -D_FORTIFY_SOURCE=3",
+                    "--with-ld-opt=-Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -fPIC",
+                    "--prefix=/usr/share/nginx",
+                    "--conf-path=/etc/nginx/nginx.conf",
+                    "--http-log-path=/var/log/nginx/access.log",
+                    "--error-log-path=stderr",
+                    "--lock-path=/var/lock/nginx.lock",
+                    "--pid-path=/run/nginx.pid",
+                    "--modules-path=/usr/lib/nginx/modules",
+                    "--http-client-body-temp-path=/var/lib/nginx/body",
+                    "--http-fastcgi-temp-path=/var/lib/nginx/fastcgi",
+                    "--http-proxy-temp-path=/var/lib/nginx/proxy",
+                    "--http-scgi-temp-path=/var/lib/nginx/scgi",
+                    "--http-uwsgi-temp-path=/var/lib/nginx/uwsgi",
+                    "--with-compat",
+                    "--with-debug",
+                    "--with-pcre-jit",
+                    "--with-http_ssl_module",
+                    "--with-http_stub_status_module",
+                    "--with-http_realip_module",
+                    "--with-http_auth_request_module",
+                    "--with-http_v2_module",
+                    "--with-http_dav_module",
+                    "--with-http_slice_module",
+                    "--with-threads",
+                    "--with-http_addition_module",
+                    "--with-http_flv_module",
+                    "--with-http_gunzip_module",
+                    "--with-http_gzip_static_module",
+                    "--with-http_mp4_module",
+                    "--with-http_random_index_module",
+                    "--with-http_secure_link_module",
+                    "--with-http_sub_module",
+                    "--with-mail_ssl_module",
+                    "--with-stream_ssl_module",
+                    "--with-stream_ssl_preread_module",
+                    "--with-stream_realip_module",
+                    "--with-http_geoip_module=dynamic",
+                    "--with-http_image_filter_module=dynamic",
+                    "--with-http_perl_module=dynamic",
+                    "--with-http_xslt_module=dynamic",
+                    "--with-mail=dynamic",
+                    "--with-stream=dynamic",
+                    "--with-stream_geoip_module=dynamic"
+                ],
+                "prefix": "/usr/share/nginx",
+                "conf_path": "/etc/nginx/nginx.conf",
+                "pid_path": "/run/nginx.pid",
+                "error_log_path": "stderr",
+                "http_log_path": "/var/log/nginx/access.log",
+                "modules_path": "/usr/lib/nginx/modules",
+                "with": [
+                    "compat",
+                    "debug",
+                    "pcre-jit",
+                    "http_ssl_module",
+                    "http_stub_status_module",
+                    "http_realip_module",
+                    "http_auth_request_module",
+                    "http_v2_module",
+                    "http_dav_module",
+                    "http_slice_module",
+                    "threads",
+                    "http_addition_module",
+                    "http_flv_module",
+                    "http_gunzip_module",
+                    "http_gzip_static_module",
+                    "http_mp4_module",
+                    "http_random_index_module",
+                    "http_secure_link_module",
+                    "http_sub_module",
+                    "mail_ssl_module",
+                    "stream_ssl_module",
+                    "stream_ssl_preread_module",
+                    "stream_realip_module"
+                ],
+                "without": null,
+                "add_modules": null,
+                "add_dynamic_modules": null,
+                "raw": "nginx version: nginx/1.24.0 (Ubuntu)\nbuilt with OpenSSL 3.0.13 30 Jan 2024\nTLS SNI support enabled\nconfigure arguments: --with-cc-opt='-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=/usr/src/nginx-1.24.0-2ubuntu7.21 -fPIC -Wdate-time -D_FORTIFY_SOURCE=3' --with-ld-opt='-Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -fPIC' --prefix=/usr/share/nginx --conf-path=/etc/nginx/nginx.conf --http-log-path=/var/log/nginx/access.log --error-log-path=stderr --lock-path=/var/lock/nginx.lock --pid-path=/run/nginx.pid --modules-path=/usr/lib/nginx/modules --http-client-body-temp-path=/var/lib/nginx/body --http-fastcgi-temp-path=/var/lib/nginx/fastcgi --http-proxy-temp-path=/var/lib/nginx/proxy --http-scgi-temp-path=/var/lib/nginx/scgi --http-uwsgi-temp-path=/var/lib/nginx/uwsgi --with-compat --with-debug --with-pcre-jit --with-http_ssl_module --with-http_stub_status_module --with-http_realip_module --with-http_auth_request_module --with-http_v2_module --with-http_dav_module --with-http_slice_module --with-threads --with-http_addition_module --with-http_flv_module --with-http_gunzip_module --with-http_gzip_static_module --with-http_mp4_module --with-http_random_index_module --with-http_secure_link_module --with-http_sub_module --with-mail_ssl_module --with-stream_ssl_module --with-stream_ssl_preread_module --with-stream_realip_module --with-http_geoip_module=dynamic --with-http_image_filter_module=dynamic --with-http_perl_module=dynamic --with-http_xslt_module=dynamic --with-mail=dynamic --with-stream=dynamic --with-stream_geoip_module=dynamic\n"
+            },
+            "master_pid": 20,
+            "running": true,
+            "tried": [
+                "/usr/sbin/nginx"
+            ],
+            "error_log": "/var/log/nginx/error.log"
+        },
+        "running": true,
+        "pid": 20,
+        "init": "none"
+    },
+    "agent.info []": {
+        "acme_webroot": "/var/lib/better-nginx-acme",
+        "data_dir": "/var/lib/better-nginx",
+        "init": "none",
+        "log_files": [
+            "/var/log/php8.3-fpm.log"
+        ],
+        "managed_dir": "better-nginx",
+        "ops": [
+            "acme.issue",
+            "acme.precheck",
+            "agent.info",
+            "backup.chunk",
+            "backup.create",
+            "backup.delete",
+            "backup.inspect",
+            "backup.list",
+            "backup.restore",
+            "cert.delete",
+            "cert.import",
+            "cert.inspect",
+            "cert.scan",
+            "cert.self_signed",
+            "config.deploy",
+            "file.list",
+            "file.read",
+            "file.stat",
+            "file.tree",
+            "log.chunk",
+            "log.list",
+            "log.read",
+            "nginx.control",
+            "nginx.detect",
+            "nginx.dump",
+            "nginx.status",
+            "nginx.stub_status",
+            "nginx.test",
+            "php.detect",
+            "php.last",
+            "php.processes",
+            "php.reload",
+            "php.test",
+            "ping",
+            "service.control",
+            "service.list",
+            "system.info",
+            "system.metrics",
+            "system.ports"
+        ],
+        "package_install": true,
+        "roots": {
+            "cert": [
+                "/etc/letsencrypt",
+                "/etc/ssl",
+                "/etc/pki/tls",
+                "/etc/nginx",
+                "/var/lib/better-nginx/certs"
+            ],
+            "log": [
+                "/var/log/nginx"
+            ],
+            "read": [
+                "/etc/nginx",
+                "/etc/php",
+                "/etc/php/8.3/fpm"
+            ],
+            "write": [
+                "/etc/nginx",
+                "/etc/php/8.3/fpm/pool.d"
+            ]
+        },
+        "started_at": "2026-11-29T17:10:35.032335923Z",
+        "systemd": false,
+        "version": "1.0.0-dev"
+    },
+    "nginx.dump []": {
+        "exit_code": 0,
+        "config": "# configuration file /etc/nginx/nginx.conf:\nuser www-data;\nworker_processes auto;\npid /run/nginx.pid;\nerror_log /var/log/nginx/error.log;\ninclude /etc/nginx/modules-enabled/*.conf;\n\nevents {\n\tworker_connections 768;\n\t# multi_accept on;\n}\n\nhttp {\n\n\t##\n\t# Basic Settings\n\t##\n\n\tsendfile on;\n\ttcp_nopush on;\n\ttypes_hash_max_size 2048;\n\t# server_tokens off;\n\n\t# server_names_hash_bucket_size 64;\n\t# server_name_in_redirect off;\n\n\tinclude /etc/nginx/mime.types;\n\tdefault_type application/octet-stream;\n\n\t##\n\t# SSL Settings\n\t##\n\n\tssl_protocols TLSv1 TLSv1.1 TLSv1.2 TLSv1.3; # Dropping SSLv3, ref: POODLE\n\tssl_prefer_server_ciphers on;\n\n\t##\n\t# Logging Settings\n\t##\n\n\taccess_log /var/log/nginx/access.log;\n\n\t##\n\t# Gzip Settings\n\t##\n\n\tgzip on;\n\n\t# gzip_vary on;\n\t# gzip_proxied any;\n\t# gzip_comp_level 6;\n\t# gzip_buffers 16 8k;\n\t# gzip_http_version 1.1;\n\t# gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;\n\n\t##\n\t# Virtual Host Configs\n\t##\n\n\tinclude /etc/nginx/conf.d/*.conf;\n\tinclude /etc/nginx/sites-enabled/*;\n}\n\n\n#mail {\n#\t# See sample authentication script at:\n#\t# http://wiki.nginx.org/ImapAuthenticateWithApachePhpScript\n#\n#\t# auth_http localhost/auth.php;\n#\t# pop3_capabilities \"TOP\" \"USER\";\n#\t# imap_capabilities \"IMAP4rev1\" \"UIDPLUS\";\n#\n#\tserver {\n#\t\tlisten     localhost:110;\n#\t\tprotocol   pop3;\n#\t\tproxy      on;\n#\t}\n#\n#\tserver {\n#\t\tlisten     localhost:143;\n#\t\tprotocol   imap;\n#\t\tproxy      on;\n#\t}\n#}\n\n# configuration file /etc/nginx/mime.types:\n\ntypes {\n    text/html                                        html htm shtml;\n    text/css                                         css;\n    text/xml                                         xml;\n    image/gif                                        gif;\n    image/jpeg                                       jpeg jpg;\n    application/javascript                           js;\n    application/atom+xml                             atom;\n    application/rss+xml                              rss;\n\n    text/mathml                                      mml;\n    text/plain                                       txt;\n    text/vnd.sun.j2me.app-descriptor                 jad;\n    text/vnd.wap.wml                                 wml;\n    text/x-component                                 htc;\n\n    image/avif                                       avif;\n    image/png                                        png;\n    image/svg+xml                                    svg svgz;\n    image/tiff                                       tif tiff;\n    image/vnd.wap.wbmp                               wbmp;\n    image/webp                                       webp;\n    image/x-icon                                     ico;\n    image/x-jng                                      jng;\n    image/x-ms-bmp                                   bmp;\n\n    font/woff                                        woff;\n    font/woff2                                       woff2;\n\n    application/java-archive                         jar war ear;\n    application/json                                 json;\n    application/mac-binhex40                         hqx;\n    application/msword                               doc;\n    application/pdf                                  pdf;\n    application/postscript                           ps eps ai;\n    application/rtf                                  rtf;\n    application/vnd.apple.mpegurl                    m3u8;\n    application/vnd.google-earth.kml+xml             kml;\n    application/vnd.google-earth.kmz                 kmz;\n    application/vnd.ms-excel                         xls;\n    application/vnd.ms-fontobject                    eot;\n    application/vnd.ms-powerpoint                    ppt;\n    application/vnd.oasis.opendocument.graphics      odg;\n    application/vnd.oasis.opendocument.presentation  odp;\n    application/vnd.oasis.opendocument.spreadsheet   ods;\n    application/vnd.oasis.opendocument.text          odt;\n    application/vnd.openxmlformats-officedocument.presentationml.presentation\n                                                     pptx;\n    application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\n                                                     xlsx;\n    application/vnd.openxmlformats-officedocument.wordprocessingml.document\n                                                     docx;\n    application/vnd.wap.wmlc                         wmlc;\n    application/wasm                                 wasm;\n    application/x-7z-compressed                      7z;\n    application/x-cocoa                              cco;\n    application/x-java-archive-diff                  jardiff;\n    application/x-java-jnlp-file                     jnlp;\n    application/x-makeself                           run;\n    application/x-perl                               pl pm;\n    application/x-pilot                              prc pdb;\n    application/x-rar-compressed                     rar;\n    application/x-redhat-package-manager             rpm;\n    application/x-sea                                sea;\n    application/x-shockwave-flash                    swf;\n    application/x-stuffit                            sit;\n    application/x-tcl                                tcl tk;\n    application/x-x509-ca-cert                       der pem crt;\n    application/x-xpinstall                          xpi;\n    application/xhtml+xml                            xhtml;\n    application/xspf+xml                             xspf;\n    application/zip                                  zip;\n\n    application/octet-stream                         bin exe dll;\n    application/octet-stream                         deb;\n    application/octet-stream                         dmg;\n    application/octet-stream                         iso img;\n    application/octet-stream                         msi msp msm;\n\n    audio/midi                                       mid midi kar;\n    audio/mpeg                                       mp3;\n    audio/ogg                                        ogg;\n    audio/x-m4a                                      m4a;\n    audio/x-realaudio                                ra;\n\n    video/3gpp                                       3gpp 3gp;\n    video/mp2t                                       ts;\n    video/mp4                                        mp4;\n    video/mpeg                                       mpeg mpg;\n    video/ogg                                        ogv;\n    video/quicktime                                  mov;\n    video/webm                                       webm;\n    video/x-flv                                      flv;\n    video/x-m4v                                      m4v;\n    video/x-matroska                                 mkv;\n    video/x-mng                                      mng;\n    video/x-ms-asf                                   asx asf;\n    video/x-ms-wmv                                   wmv;\n    video/x-msvideo                                  avi;\n}\n\n# configuration file /etc/nginx/conf.d/status.conf:\nserver {\n    listen 127.0.0.1:8089;\n    location = /better-nginx-status {\n        stub_status;\n        allow 127.0.0.1;\n        deny all;\n    }\n}\n\n# configuration file /etc/nginx/conf.d/upstreams.conf:\nupstream api_backend {\n    least_conn;\n    server 127.0.0.1:3001 weight=2 max_fails=3 fail_timeout=10s;\n    server 127.0.0.1:3002 backup;\n    keepalive 16;\n}\n\n# configuration file /etc/nginx/sites-enabled/api.test:\nserver {\n    listen 80;\n    server_name api.test;\n\n    location / {\n        proxy_pass http://api_backend;\n        include snippets/proxy-headers.conf;\n    }\n\n    location /shop/ {\n        # php app on its own pool over tcp\n        root /var/www;\n        fastcgi_pass 127.0.0.1:9001;\n        include fastcgi_params;\n        fastcgi_param SCRIPT_FILENAME /var/www/shop/index.php;\n    }\n\n    location /ws {\n        proxy_pass http://127.0.0.1:3000;\n        proxy_http_version 1.1;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection \"upgrade\";\n    }\n}\n\n# configuration file /etc/nginx/snippets/proxy-headers.conf:\nproxy_set_header Host $host;\nproxy_set_header X-Real-IP $remote_addr;\nproxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\nproxy_set_header X-Forwarded-Proto $scheme;\n\n# configuration file /etc/nginx/fastcgi_params:\n\nfastcgi_param  QUERY_STRING       $query_string;\nfastcgi_param  REQUEST_METHOD     $request_method;\nfastcgi_param  CONTENT_TYPE       $content_type;\nfastcgi_param  CONTENT_LENGTH     $content_length;\n\nfastcgi_param  SCRIPT_NAME        $fastcgi_script_name;\nfastcgi_param  REQUEST_URI        $request_uri;\nfastcgi_param  DOCUMENT_URI       $document_uri;\nfastcgi_param  DOCUMENT_ROOT      $document_root;\nfastcgi_param  SERVER_PROTOCOL    $server_protocol;\nfastcgi_param  REQUEST_SCHEME     $scheme;\nfastcgi_param  HTTPS              $https if_not_empty;\n\nfastcgi_param  GATEWAY_INTERFACE  CGI/1.1;\nfastcgi_param  SERVER_SOFTWARE    nginx/$nginx_version;\n\nfastcgi_param  REMOTE_ADDR        $remote_addr;\nfastcgi_param  REMOTE_PORT        $remote_port;\nfastcgi_param  REMOTE_USER        $remote_user;\nfastcgi_param  SERVER_ADDR        $server_addr;\nfastcgi_param  SERVER_PORT        $server_port;\nfastcgi_param  SERVER_NAME        $server_name;\n\n# PHP only, required if PHP was built with --enable-force-cgi-redirect\nfastcgi_param  REDIRECT_STATUS    200;\n\n# configuration file /etc/nginx/sites-enabled/blog.test:\n# hand written before better nginx existed - discovery must find this and leave it alone\nserver {\n    listen 80;\n    listen [::]:80;\n    server_name blog.test www.blog.test;\n\n    root /var/www/blog;\n    index index.php index.html;\n\n    access_log /var/log/nginx/blog.access.log;\n    error_log /var/log/nginx/blog.error.log warn;\n\n    client_max_body_size 32m;\n\n    location / {\n        try_files $uri $uri/ /index.php?$args;\n    }\n\n    location ~ \\.php$ {\n        include snippets/fastcgi-php.conf;\n        fastcgi_pass unix:/run/php/php8.3-fpm.sock;\n    }\n\n    location ~* \\.(css|js|png|jpg|svg|woff2)$ {\n        expires 30d;\n        add_header Cache-Control \"public\";\n    }\n\n    location ~ /\\.ht {\n        deny all;\n    }\n}\n\n# configuration file /etc/nginx/snippets/fastcgi-php.conf:\n# regex to split $uri to $fastcgi_script_name and $fastcgi_path\nfastcgi_split_path_info ^(.+?\\.php)(/.*)$;\n\n# Check that the PHP script exists before passing it\ntry_files $fastcgi_script_name =404;\n\n# Bypass the fact that try_files resets $fastcgi_path_info\n# see: http://trac.nginx.org/nginx/ticket/321\nset $path_info $fastcgi_path_info;\nfastcgi_param PATH_INFO $path_info;\n\nfastcgi_index index.php;\ninclude fastcgi.conf;\n\n# configuration file /etc/nginx/fastcgi.conf:\n\nfastcgi_param  SCRIPT_FILENAME    $document_root$fastcgi_script_name;\nfastcgi_param  QUERY_STRING       $query_string;\nfastcgi_param  REQUEST_METHOD     $request_method;\nfastcgi_param  CONTENT_TYPE       $content_type;\nfastcgi_param  CONTENT_LENGTH     $content_length;\n\nfastcgi_param  SCRIPT_NAME        $fastcgi_script_name;\nfastcgi_param  REQUEST_URI        $request_uri;\nfastcgi_param  DOCUMENT_URI       $document_uri;\nfastcgi_param  DOCUMENT_ROOT      $document_root;\nfastcgi_param  SERVER_PROTOCOL    $server_protocol;\nfastcgi_param  REQUEST_SCHEME     $scheme;\nfastcgi_param  HTTPS              $https if_not_empty;\n\nfastcgi_param  GATEWAY_INTERFACE  CGI/1.1;\nfastcgi_param  SERVER_SOFTWARE    nginx/$nginx_version;\n\nfastcgi_param  REMOTE_ADDR        $remote_addr;\nfastcgi_param  REMOTE_PORT        $remote_port;\nfastcgi_param  REMOTE_USER        $remote_user;\nfastcgi_param  SERVER_ADDR        $server_addr;\nfastcgi_param  SERVER_PORT        $server_port;\nfastcgi_param  SERVER_NAME        $server_name;\n\n# PHP only, required if PHP was built with --enable-force-cgi-redirect\nfastcgi_param  REDIRECT_STATUS    200;\n\n# configuration file /etc/nginx/sites-enabled/default:\n##\n# You should look at the following URL's in order to grasp a solid understanding\n# of Nginx configuration files in order to fully unleash the power of Nginx.\n# https://www.nginx.com/resources/wiki/start/\n# https://www.nginx.com/resources/wiki/start/topics/tutorials/config_pitfalls/\n# https://wiki.debian.org/Nginx/DirectoryStructure\n#\n# In most cases, administrators will remove this file from sites-enabled/ and\n# leave it as reference inside of sites-available where it will continue to be\n# updated by the nginx packaging team.\n#\n# This file will automatically load configuration files provided by other\n# applications, such as Drupal or Wordpress. These applications will be made\n# available underneath a path with that package name, such as /drupal8.\n#\n# Please see /usr/share/doc/nginx-doc/examples/ for more detailed examples.\n##\n\n# Default server configuration\n#\nserver {\n\tlisten 80 default_server;\n\tlisten [::]:80 default_server;\n\n\t# SSL configuration\n\t#\n\t# listen 443 ssl default_server;\n\t# listen [::]:443 ssl default_server;\n\t#\n\t# Note: You should disable gzip for SSL traffic.\n\t# See: https://bugs.debian.org/773332\n\t#\n\t# Read up on ssl_ciphers to ensure a secure configuration.\n\t# See: https://bugs.debian.org/765782\n\t#\n\t# Self signed certs generated by the ssl-cert package\n\t# Don't use them in a production server!\n\t#\n\t# include snippets/snakeoil.conf;\n\n\troot /var/www/html;\n\n\t# Add index.php to the list if you are using PHP\n\tindex index.html index.htm index.nginx-debian.html;\n\n\tserver_name _;\n\n\tlocation / {\n\t\t# First attempt to serve request as file, then\n\t\t# as directory, then fall back to displaying a 404.\n\t\ttry_files $uri $uri/ =404;\n\t}\n\n\t# pass PHP scripts to FastCGI server\n\t#\n\t#location ~ \\.php$ {\n\t#\tinclude snippets/fastcgi-php.conf;\n\t#\n\t#\t# With php-fpm (or other unix sockets):\n\t#\tfastcgi_pass unix:/run/php/php7.4-fpm.sock;\n\t#\t# With php-cgi (or other tcp sockets):\n\t#\tfastcgi_pass 127.0.0.1:9000;\n\t#}\n\n\t# deny access to .htaccess files, if Apache's document root\n\t# concurs with nginx's one\n\t#\n\t#location ~ /\\.ht {\n\t#\tdeny all;\n\t#}\n}\n\n\n# Virtual Host configuration for example.com\n#\n# You can move that to a different file under sites-available/ and symlink that\n# to sites-enabled/ to enable it.\n#\n#server {\n#\tlisten 80;\n#\tlisten [::]:80;\n#\n#\tserver_name example.com;\n#\n#\troot /var/www/example.com;\n#\tindex index.html;\n#\n#\tlocation / {\n#\t\ttry_files $uri $uri/ =404;\n#\t}\n#}\n\n# configuration file /etc/nginx/sites-enabled/shop.test:\nserver {\n    listen 80;\n    server_name shop.test;\n    return 301 https://$host$request_uri;\n}\n\nserver {\n    listen 443 ssl http2;\n    server_name shop.test;\n\n    ssl_certificate /etc/ssl/bn-test/shop.test.crt;\n    ssl_certificate_key /etc/ssl/bn-test/shop.test.key;\n\n    root /var/www/shop;\n    index index.php;\n\n    location / {\n        try_files $uri /index.php$is_args$args;\n    }\n\n    location ~ \\.php$ {\n        fastcgi_pass 127.0.0.1:9001;\n        include fastcgi_params;\n        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;\n    }\n}\n\n",
+        "stderr": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful",
+        "truncated": false
+    },
+    "file.tree {\"dir\":\"/etc/nginx\",\"max_depth\":4,\"max_entries\":3000}": {
+        "entries": [
+            {
+                "path": "/etc/nginx/conf.d/status.conf",
+                "size": 146,
+                "mtime": 1795971495,
+                "sha256": "9c94de4dfcce71fd78ed45b631449cde7ed905b2ffce795e7cc947fa8e679cac"
+            },
+            {
+                "path": "/etc/nginx/conf.d/upstreams.conf",
+                "size": 158,
+                "mtime": 1795971495,
+                "sha256": "ed4be66f03134071177113f0746fe3d68fbdf618d57418af99cde6ea1f806d65"
+            },
+            {
+                "path": "/etc/nginx/fastcgi.conf",
+                "size": 1125,
+                "mtime": 1701383567,
+                "sha256": "dc4a3e6f16eb08000fb4a4ba6aaf9faeb50d55a3eaf152907938632f5b85b3aa"
+            },
+            {
+                "path": "/etc/nginx/fastcgi_params",
+                "size": 1055,
+                "mtime": 1701383567,
+                "sha256": "4e0945432e68d9d7cac62356766fbea8652790c15a7332a42af1a78877225c32"
+            },
+            {
+                "path": "/etc/nginx/koi-utf",
+                "size": 2837,
+                "mtime": 1701383567,
+                "sha256": "b5f8a6d411db5e5d11d151d50cd1e962444732593adec0e1ef0a8c6eebec63ee"
+            },
+            {
+                "path": "/etc/nginx/koi-win",
+                "size": 2223,
+                "mtime": 1701383567,
+                "sha256": "de518a9eafe86c8bc705e296d0ef26135835b46bdc0de01d1d50a630fa5d341e"
+            },
+            {
+                "path": "/etc/nginx/mime.types",
+                "size": 5465,
+                "mtime": 1701383567,
+                "sha256": "36c77daa2d85803e87c91ba723dd2bc6aaa6543ae4bd4a569034a7bf8bce464d"
+            },
+            {
+                "path": "/etc/nginx/nginx.conf",
+                "size": 1446,
+                "mtime": 1701383567,
+                "sha256": "48c6a4ec1e1fd28ccf968490f07e34a1d7f755793b2108a3ed8670b1ee2a0aa2"
+            },
+            {
+                "path": "/etc/nginx/proxy_params",
+                "size": 180,
+                "mtime": 1701383567,
+                "sha256": "7cff43a9768c1112bb074e9f26aaa1173da6ef85a7a20838242e846835c8eeb2"
+            },
+            {
+                "path": "/etc/nginx/scgi_params",
+                "size": 636,
+                "mtime": 1701383567,
+                "sha256": "f27b2027c571ccafcfb0fbb3f54d7aeee11a984e3a0f5a1fdf14629030fc9011"
+            },
+            {
+                "path": "/etc/nginx/sites-available/api.test",
+                "size": 582,
+                "mtime": 1795971495,
+                "sha256": "c9a61218aa0cc36a97814be13e323d213aa9829483bf0eb94da5026d9bfd4cbc"
+            },
+            {
+                "path": "/etc/nginx/sites-available/blog.test",
+                "size": 726,
+                "mtime": 1795971495,
+                "sha256": "7e019b7aa3e9ad9d4a972fbfcfd8ae45bfaba1bf9419d213c4531ff383e29e34"
+            },
+            {
+                "path": "/etc/nginx/sites-available/broken.test",
+                "size": 153,
+                "mtime": 1795972188,
+                "sha256": "16a72da0889c9ff65982cf58b301f41d7405cd1857921cfb736d5bda0cfb8b74"
+            },
+            {
+                "path": "/etc/nginx/sites-available/default",
+                "size": 2412,
+                "mtime": 1701383567,
+                "sha256": "ce0901350a021608139b5639cf4ccd7717bef8c3a9e4f79031eb46386b67b03f"
+            },
+            {
+                "path": "/etc/nginx/sites-available/old-landing.test",
+                "size": 149,
+                "mtime": 1795972188,
+                "sha256": "c47a6618a5490a4ed6c205157b73c75e17403b750507ac46866b8719958b6b95"
+            },
+            {
+                "path": "/etc/nginx/sites-available/shop.test",
+                "size": 561,
+                "mtime": 1795972234,
+                "sha256": "4d658c54d6945ca250dcc0a14f4a8b98341f2a86e41a6ae0b80ab69f65f85d04"
+            },
+            {
+                "path": "/etc/nginx/sites-enabled/api.test",
+                "is_symlink": true,
+                "link_target": "/etc/nginx/sites-available/api.test",
+                "size": 582,
+                "mtime": 1795971495,
+                "sha256": "c9a61218aa0cc36a97814be13e323d213aa9829483bf0eb94da5026d9bfd4cbc"
+            },
+            {
+                "path": "/etc/nginx/sites-enabled/blog.test",
+                "is_symlink": true,
+                "link_target": "/etc/nginx/sites-available/blog.test",
+                "size": 726,
+                "mtime": 1795971495,
+                "sha256": "7e019b7aa3e9ad9d4a972fbfcfd8ae45bfaba1bf9419d213c4531ff383e29e34"
+            },
+            {
+                "path": "/etc/nginx/sites-enabled/default",
+                "is_symlink": true,
+                "link_target": "/etc/nginx/sites-available/default",
+                "size": 2412,
+                "mtime": 1701383567,
+                "sha256": "ce0901350a021608139b5639cf4ccd7717bef8c3a9e4f79031eb46386b67b03f"
+            },
+            {
+                "path": "/etc/nginx/sites-enabled/shop.test",
+                "is_symlink": true,
+                "link_target": "../sites-available/shop.test",
+                "size": 561,
+                "mtime": 1795972234,
+                "sha256": "4d658c54d6945ca250dcc0a14f4a8b98341f2a86e41a6ae0b80ab69f65f85d04"
+            },
+            {
+                "path": "/etc/nginx/snippets/fastcgi-php.conf",
+                "size": 423,
+                "mtime": 1701383567,
+                "sha256": "a9dd98bf9631d727f0a846a9c7f4fe6193468a714c782df26d5cc9a7756411f2"
+            },
+            {
+                "path": "/etc/nginx/snippets/proxy-headers.conf",
+                "size": 175,
+                "mtime": 1795971495,
+                "sha256": "e7d4c48504b62366bb574e2ae0e4b55706d204ca2a905a91dde8af5fe1563089"
+            },
+            {
+                "path": "/etc/nginx/snippets/snakeoil.conf",
+                "size": 217,
+                "mtime": 1701383567,
+                "sha256": "69de463039725a6636b5a3ca87a0968dde646279bc8bb4419d200f547448a55a"
+            },
+            {
+                "path": "/etc/nginx/uwsgi_params",
+                "size": 664,
+                "mtime": 1701383567,
+                "sha256": "015cb581c2eb84b1a1ac9b575521d5881f791f632bfa62f34b26ba97d70c0d4f"
+            },
+            {
+                "path": "/etc/nginx/win-utf",
+                "size": 3071,
+                "mtime": 1701383567,
+                "sha256": "400bc5c78ad9e194069f8ce65db4284378fc95a89a70b17f4b0150a9af54b05b"
+            }
+        ],
+        "truncated": false
+    },
+    "file.read {\"path\":\"/etc/nginx/sites-available/broken.test\"}": {
+        "path": "/etc/nginx/sites-available/broken.test",
+        "exists": true,
+        "size": 153,
+        "mtime": 1795972188,
+        "mode": "0664",
+        "owner": "root",
+        "group": "root",
+        "sha256": "16a72da0889c9ff65982cf58b301f41d7405cd1857921cfb736d5bda0cfb8b74",
+        "content": "# half finished edit, never enabled\nserver {\n    listen 80;\n    server_name broken.test\n    location / {\n        proxy_pass http://127.0.0.1:4000;\n    }\n"
+    },
+    "file.read {\"path\":\"/etc/nginx/sites-available/old-landing.test\"}": {
+        "path": "/etc/nginx/sites-available/old-landing.test",
+        "exists": true,
+        "size": 149,
+        "mtime": 1795972188,
+        "mode": "0664",
+        "owner": "root",
+        "group": "root",
+        "sha256": "c47a6618a5490a4ed6c205157b73c75e17403b750507ac46866b8719958b6b95",
+        "content": "# disabled a while ago, kept around. not in sites-enabled\nserver {\n    listen 80;\n    server_name old-landing.test;\n    root /var/www/old-landing;\n}\n"
+    },
+    "file.read {\"path\":\"/etc/nginx/snippets/snakeoil.conf\"}": {
+        "path": "/etc/nginx/snippets/snakeoil.conf",
+        "exists": true,
+        "size": 217,
+        "mtime": 1701383567,
+        "mode": "0644",
+        "owner": "root",
+        "group": "root",
+        "sha256": "69de463039725a6636b5a3ca87a0968dde646279bc8bb4419d200f547448a55a",
+        "content": "# Self signed certificates generated by the ssl-cert package\n# Don't use them in a production server!\n\nssl_certificate /etc/ssl/certs/ssl-cert-snakeoil.pem;\nssl_certificate_key /etc/ssl/private/ssl-cert-snakeoil.key;\n"
+    },
+    "file.stat {\"paths\":[\"/etc/nginx/nginx.conf\",\"/etc/nginx/mime.types\",\"/etc/nginx/conf.d/status.conf\",\"/etc/nginx/conf.d/upstreams.conf\",\"/etc/nginx/sites-enabled/api.test\",\"/etc/nginx/snippets/proxy-headers.conf\",\"/etc/nginx/fastcgi_params\",\"/etc/nginx/sites-enabled/blog.test\",\"/etc/nginx/snippets/fastcgi-php.conf\",\"/etc/nginx/fastcgi.conf\",\"/etc/nginx/sites-enabled/default\",\"/etc/nginx/sites-enabled/shop.test\",\"/etc/nginx/sites-available/broken.test\",\"/etc/nginx/sites-available/old-landing.test\",\"/etc/nginx/snippets/snakeoil.conf\"]}": [
+        {
+            "path": "/etc/nginx/nginx.conf",
+            "exists": true,
+            "size": 1446,
+            "mtime": 1701383567,
+            "mode": "0644",
+            "owner": "root",
+            "group": "root",
+            "sha256": "48c6a4ec1e1fd28ccf968490f07e34a1d7f755793b2108a3ed8670b1ee2a0aa2"
+        },
+        {
+            "path": "/etc/nginx/mime.types",
+            "exists": true,
+            "size": 5465,
+            "mtime": 1701383567,
+            "mode": "0644",
+            "owner": "root",
+            "group": "root",
+            "sha256": "36c77daa2d85803e87c91ba723dd2bc6aaa6543ae4bd4a569034a7bf8bce464d"
+        },
+        {
+            "path": "/etc/nginx/conf.d/status.conf",
+            "exists": true,
+            "size": 146,
+            "mtime": 1795971495,
+            "mode": "0664",
+            "owner": "root",
+            "group": "root",
+            "sha256": "9c94de4dfcce71fd78ed45b631449cde7ed905b2ffce795e7cc947fa8e679cac"
+        },
+        {
+            "path": "/etc/nginx/conf.d/upstreams.conf",
+            "exists": true,
+            "size": 158,
+            "mtime": 1795971495,
+            "mode": "0664",
+            "owner": "root",
+            "group": "root",
+            "sha256": "ed4be66f03134071177113f0746fe3d68fbdf618d57418af99cde6ea1f806d65"
+        },
+        {
+            "path": "/etc/nginx/sites-enabled/api.test",
+            "exists": true,
+            "size": 582,
+            "mtime": 1795971495,
+            "mode": "0664",
+            "owner": "root",
+            "group": "root",
+            "sha256": "c9a61218aa0cc36a97814be13e323d213aa9829483bf0eb94da5026d9bfd4cbc",
+            "is_symlink": true,
+            "link_target": "/etc/nginx/sites-available/api.test"
+        },
+        {
+            "path": "/etc/nginx/snippets/proxy-headers.conf",
+            "exists": true,
+            "size": 175,
+            "mtime": 1795971495,
+            "mode": "0664",
+            "owner": "root",
+            "group": "root",
+            "sha256": "e7d4c48504b62366bb574e2ae0e4b55706d204ca2a905a91dde8af5fe1563089"
+        },
+        {
+            "path": "/etc/nginx/fastcgi_params",
+            "exists": true,
+            "size": 1055,
+            "mtime": 1701383567,
+            "mode": "0644",
+            "owner": "root",
+            "group": "root",
+            "sha256": "4e0945432e68d9d7cac62356766fbea8652790c15a7332a42af1a78877225c32"
+        },
+        {
+            "path": "/etc/nginx/sites-enabled/blog.test",
+            "exists": true,
+            "size": 726,
+            "mtime": 1795971495,
+            "mode": "0664",
+            "owner": "root",
+            "group": "root",
+            "sha256": "7e019b7aa3e9ad9d4a972fbfcfd8ae45bfaba1bf9419d213c4531ff383e29e34",
+            "is_symlink": true,
+            "link_target": "/etc/nginx/sites-available/blog.test"
+        },
+        {
+            "path": "/etc/nginx/snippets/fastcgi-php.conf",
+            "exists": true,
+            "size": 423,
+            "mtime": 1701383567,
+            "mode": "0644",
+            "owner": "root",
+            "group": "root",
+            "sha256": "a9dd98bf9631d727f0a846a9c7f4fe6193468a714c782df26d5cc9a7756411f2"
+        },
+        {
+            "path": "/etc/nginx/fastcgi.conf",
+            "exists": true,
+            "size": 1125,
+            "mtime": 1701383567,
+            "mode": "0644",
+            "owner": "root",
+            "group": "root",
+            "sha256": "dc4a3e6f16eb08000fb4a4ba6aaf9faeb50d55a3eaf152907938632f5b85b3aa"
+        },
+        {
+            "path": "/etc/nginx/sites-enabled/default",
+            "exists": true,
+            "size": 2412,
+            "mtime": 1701383567,
+            "mode": "0644",
+            "owner": "root",
+            "group": "root",
+            "sha256": "ce0901350a021608139b5639cf4ccd7717bef8c3a9e4f79031eb46386b67b03f",
+            "is_symlink": true,
+            "link_target": "/etc/nginx/sites-available/default"
+        },
+        {
+            "path": "/etc/nginx/sites-enabled/shop.test",
+            "exists": true,
+            "size": 561,
+            "mtime": 1795972234,
+            "mode": "0664",
+            "owner": "root",
+            "group": "root",
+            "sha256": "4d658c54d6945ca250dcc0a14f4a8b98341f2a86e41a6ae0b80ab69f65f85d04",
+            "is_symlink": true,
+            "link_target": "../sites-available/shop.test"
+        },
+        {
+            "path": "/etc/nginx/sites-available/broken.test",
+            "exists": true,
+            "size": 153,
+            "mtime": 1795972188,
+            "mode": "0664",
+            "owner": "root",
+            "group": "root",
+            "sha256": "16a72da0889c9ff65982cf58b301f41d7405cd1857921cfb736d5bda0cfb8b74"
+        },
+        {
+            "path": "/etc/nginx/sites-available/old-landing.test",
+            "exists": true,
+            "size": 149,
+            "mtime": 1795972188,
+            "mode": "0664",
+            "owner": "root",
+            "group": "root",
+            "sha256": "c47a6618a5490a4ed6c205157b73c75e17403b750507ac46866b8719958b6b95"
+        },
+        {
+            "path": "/etc/nginx/snippets/snakeoil.conf",
+            "exists": true,
+            "size": 217,
+            "mtime": 1701383567,
+            "mode": "0644",
+            "owner": "root",
+            "group": "root",
+            "sha256": "69de463039725a6636b5a3ca87a0968dde646279bc8bb4419d200f547448a55a"
+        }
+    ],
+    "php.detect []": {
+        "fpm": [
+            {
+                "binary": "/usr/sbin/php-fpm8.3",
+                "version": "8.3.6",
+                "branch": "8.3",
+                "config_file": "/etc/php/8.3/fpm/php-fpm.conf",
+                "ini_path": "/etc/php/8.3/fpm/php.ini",
+                "scan_dir": "/etc/php/8.3/fpm/conf.d",
+                "extensions": [
+                    "Core",
+                    "FFI",
+                    "PDO",
+                    "Phar",
+                    "Reflection",
+                    "SPL",
+                    "SimpleXML",
+                    "Zend OPcache",
+                    "Zend OPcache",
+                    "calendar",
+                    "cgi-fcgi",
+                    "ctype",
+                    "date",
+                    "dom",
+                    "exif",
+                    "fileinfo",
+                    "filter",
+                    "ftp",
+                    "gettext",
+                    "hash",
+                    "iconv",
+                    "json",
+                    "libxml",
+                    "mbstring",
+                    "openssl",
+                    "pcre",
+                    "posix",
+                    "random",
+                    "readline",
+                    "session",
+                    "shmop",
+                    "sockets",
+                    "sodium",
+                    "standard",
+                    "sysvmsg",
+                    "sysvsem",
+                    "sysvshm",
+                    "tokenizer",
+                    "xml",
+                    "xmlreader",
+                    "xmlwriter",
+                    "xsl",
+                    "zlib"
+                ],
+                "global": {
+                    "daemonize": "yes",
+                    "emergency_restart_interval": "0s",
+                    "emergency_restart_threshold": "0",
+                    "error_log": "/var/log/php8.3-fpm.log",
+                    "events.mechanism": "epoll",
+                    "log_buffering": "yes",
+                    "log_level": "unknown value",
+                    "log_limit": "1024",
+                    "pid": "/run/php/php8.3-fpm.pid",
+                    "process.max": "0",
+                    "process_control_timeout": "0s",
+                    "rlimit_core": "0",
+                    "rlimit_files": "0",
+                    "syslog.facility": "24",
+                    "syslog.ident": "php-fpm",
+                    "systemd_interval": "10s"
+                },
+                "pools": [
+                    {
+                        "name": "shop",
+                        "values": {
+                            "catch_workers_output": "no",
+                            "clear_env": "yes",
+                            "decorate_workers_output": "yes",
+                            "group": "www-data",
+                            "listen": "127.0.0.1:9001",
+                            "listen.backlog": "-1",
+                            "php_admin_value[memory_limit]": "256M",
+                            "pm": "ondemand",
+                            "pm.max_children": "4",
+                            "pm.max_requests": "0",
+                            "pm.max_spare_servers": "0",
+                            "pm.max_spawn_rate": "32",
+                            "pm.min_spare_servers": "0",
+                            "pm.process_idle_timeout": "10",
+                            "pm.start_servers": "0",
+                            "process.dumpable": "no",
+                            "request_slowlog_timeout": "0s",
+                            "request_slowlog_trace_depth": "20",
+                            "request_terminate_timeout": "0s",
+                            "request_terminate_timeout_track_finished": "no",
+                            "rlimit_core": "0",
+                            "rlimit_files": "0",
+                            "security.limit_extensions": ".php .phar",
+                            "user": "www-data"
+                        },
+                        "file": "/etc/php/8.3/fpm/pool.d/shop.conf",
+                        "listener": {
+                            "address": "127.0.0.1:9001",
+                            "type": "tcp",
+                            "exists": true
+                        }
+                    },
+                    {
+                        "name": "www",
+                        "values": {
+                            "catch_workers_output": "no",
+                            "clear_env": "yes",
+                            "decorate_workers_output": "yes",
+                            "group": "www-data",
+                            "listen": "/run/php/php8.3-fpm.sock",
+                            "listen.backlog": "-1",
+                            "listen.group": "www-data",
+                            "listen.owner": "www-data",
+                            "pm": "dynamic",
+                            "pm.max_children": "5",
+                            "pm.max_requests": "0",
+                            "pm.max_spare_servers": "3",
+                            "pm.max_spawn_rate": "32",
+                            "pm.min_spare_servers": "1",
+                            "pm.process_idle_timeout": "10",
+                            "pm.start_servers": "2",
+                            "process.dumpable": "no",
+                            "request_slowlog_timeout": "0s",
+                            "request_slowlog_trace_depth": "20",
+                            "request_terminate_timeout": "0s",
+                            "request_terminate_timeout_track_finished": "no",
+                            "rlimit_core": "0",
+                            "rlimit_files": "0",
+                            "security.limit_extensions": ".php .phar",
+                            "user": "www-data"
+                        },
+                        "file": "/etc/php/8.3/fpm/pool.d/www.conf",
+                        "listener": {
+                            "address": "/run/php/php8.3-fpm.sock",
+                            "type": "unix",
+                            "exists": true,
+                            "owner": "www-data",
+                            "group": "www-data",
+                            "mode": "0660"
+                        }
+                    }
+                ],
+                "pool_files": [
+                    {
+                        "path": "/etc/php/8.3/fpm/php-fpm.conf",
+                        "sections": [
+                            "global"
+                        ],
+                        "content": ";;;;;;;;;;;;;;;;;;;;;\n; FPM Configuration ;\n;;;;;;;;;;;;;;;;;;;;;\n\n; All relative paths in this configuration file are relative to PHP's install\n; prefix (/usr). This prefix can be dynamically changed by using the\n; '-p' argument from the command line.\n\n;;;;;;;;;;;;;;;;;;\n; Global Options ;\n;;;;;;;;;;;;;;;;;;\n\n[global]\n; Pid file\n; Note: the default prefix is /var\n; Default Value: none\n; Warning: if you change the value here, you need to modify systemd\n; service PIDFile= setting to match the value here.\npid = /run/php/php8.3-fpm.pid\n\n; Error log file\n; If it's set to \"syslog\", log is sent to syslogd instead of being written\n; into a local file.\n; Note: the default prefix is /var\n; Default Value: log/php-fpm.log\nerror_log = /var/log/php8.3-fpm.log\n\n; syslog_facility is used to specify what type of program is logging the\n; message. This lets syslogd specify that messages from different facilities\n; will be handled differently.\n; See syslog(3) for possible values (ex daemon equiv LOG_DAEMON)\n; Default Value: daemon\n;syslog.facility = daemon\n\n; syslog_ident is prepended to every message. If you have multiple FPM\n; instances running on the same server, you can change the default value\n; which must suit common needs.\n; Default Value: php-fpm\n;syslog.ident = php-fpm\n\n; Log level\n; Possible Values: alert, error, warning, notice, debug\n; Default Value: notice\n;log_level = notice\n\n; Log limit on number of characters in the single line (log entry). If the\n; line is over the limit, it is wrapped on multiple lines. The limit is for\n; all logged characters including message prefix and suffix if present. However\n; the new line character does not count into it as it is present only when\n; logging to a file descriptor. It means the new line character is not present\n; when logging to syslog.\n; Default Value: 1024\n;log_limit = 4096\n\n; Log buffering specifies if the log line is buffered which means that the\n; line is written in a single write operation. If the value is false, then the\n; data is written directly into the file descriptor. It is an experimental\n; option that can potentially improve logging performance and memory usage\n; for some heavy logging scenarios. This option is ignored if logging to syslog\n; as it has to be always buffered.\n; Default value: yes\n;log_buffering = no\n\n; If this number of child processes exit with SIGSEGV or SIGBUS within the time\n; interval set by emergency_restart_interval then FPM will restart. A value\n; of '0' means 'Off'.\n; Default Value: 0\n;emergency_restart_threshold = 0\n\n; Interval of time used by emergency_restart_interval to determine when\n; a graceful restart will be initiated.  This can be useful to work around\n; accidental corruptions in an accelerator's shared memory.\n; Available Units: s(econds), m(inutes), h(ours), or d(ays)\n; Default Unit: seconds\n; Default Value: 0\n;emergency_restart_interval = 0\n\n; Time limit for child processes to wait for a reaction on signals from master.\n; Available units: s(econds), m(inutes), h(ours), or d(ays)\n; Default Unit: seconds\n; Default Value: 0\n;process_control_timeout = 0\n\n; The maximum number of processes FPM will fork. This has been designed to control\n; the global number of processes when using dynamic PM within a lot of pools.\n; Use it with caution.\n; Note: A value of 0 indicates no limit\n; Default Value: 0\n; process.max = 128\n\n; Specify the nice(2) priority to apply to the master process (only if set)\n; The value can vary from -19 (highest priority) to 20 (lowest priority)\n; Note: - It will only work if the FPM master process is launched as root\n;       - The pool process will inherit the master process priority\n;         unless specified otherwise\n; Default Value: no set\n; process.priority = -19\n\n; Send FPM to background. Set to 'no' to keep FPM in foreground for debugging.\n; Default Value: yes\n;daemonize = yes\n\n; Set open file descriptor rlimit for the master process.\n; Default Value: system defined value\n;rlimit_files = 1024\n\n; Set max core size rlimit for the master process.\n; Possible Values: 'unlimited' or an integer greater or equal to 0\n; Default Value: system defined value\n;rlimit_core = 0\n\n; Specify the event mechanism FPM will use. The following is available:\n; - select     (any POSIX os)\n; - poll       (any POSIX os)\n; - epoll      (linux >= 2.5.44)\n; - kqueue     (FreeBSD >= 4.1, OpenBSD >= 2.9, NetBSD >= 2.0)\n; - /dev/poll  (Solaris >= 7)\n; - port       (Solaris >= 10)\n; Default Value: not set (auto detection)\n;events.mechanism = epoll\n\n; When FPM is built with systemd integration, specify the interval,\n; in seconds, between health report notification to systemd.\n; Set to 0 to disable.\n; Available Units: s(econds), m(inutes), h(ours)\n; Default Unit: seconds\n; Default value: 10\n;systemd_interval = 10\n\n;;;;;;;;;;;;;;;;;;;;\n; Pool Definitions ;\n;;;;;;;;;;;;;;;;;;;;\n\n; Multiple pools of child processes may be started with different listening\n; ports and different management options.  The name of the pool will be\n; used in logs and stats. There is no limitation on the number of pools which\n; FPM can handle. Your system will tell you anyway :)\n\n; Include one or more files. If glob(3) exists, it is used to include a bunch of\n; files from a glob(3) pattern. This directive can be used everywhere in the\n; file.\n; Relative path can also be used. They will be prefixed by:\n;  - the global prefix if it's been set (-p argument)\n;  - /usr otherwise\ninclude=/etc/php/8.3/fpm/pool.d/*.conf\n",
+                        "sha256": "e6a298588780346398d8946b62844d2ddf3f8189d72860c6d1da13a9000329f1"
+                    },
+                    {
+                        "path": "/etc/php/8.3/fpm/pool.d/shop.conf",
+                        "sections": [
+                            "shop"
+                        ],
+                        "content": "[shop]\nuser = www-data\ngroup = www-data\nlisten = 127.0.0.1:9001\npm = ondemand\npm.max_children = 4\npm.process_idle_timeout = 10s\nphp_admin_value[memory_limit] = 256M\n",
+                        "sha256": "b94878e0a14dbc49c76a0fcc4631d73a8b8677858f9ff8a91eab6a19f7fa50fb"
+                    },
+                    {
+                        "path": "/etc/php/8.3/fpm/pool.d/www.conf",
+                        "sections": [
+                            "www"
+                        ],
+                        "content": "; Start a new pool named 'www'.\n; the variable $pool can be used in any directive and will be replaced by the\n; pool name ('www' here)\n[www]\n\n; Per pool prefix\n; It only applies on the following directives:\n; - 'access.log'\n; - 'slowlog'\n; - 'listen' (unixsocket)\n; - 'chroot'\n; - 'chdir'\n; - 'php_values'\n; - 'php_admin_values'\n; When not set, the global prefix (or /usr) applies instead.\n; Note: This directive can also be relative to the global prefix.\n; Default Value: none\n;prefix = /path/to/pools/$pool\n\n; Unix user/group of the child processes. This can be used only if the master\n; process running user is root. It is set after the child process is created.\n; The user and group can be specified either by their name or by their numeric\n; IDs.\n; Note: If the user is root, the executable needs to be started with\n;       --allow-to-run-as-root option to work.\n; Default Values: The user is set to master process running user by default.\n;                 If the group is not set, the user's group is used.\nuser = www-data\ngroup = www-data\n\n; The address on which to accept FastCGI requests.\n; Valid syntaxes are:\n;   'ip.add.re.ss:port'    - to listen on a TCP socket to a specific IPv4 address on\n;                            a specific port;\n;   '[ip:6:addr:ess]:port' - to listen on a TCP socket to a specific IPv6 address on\n;                            a specific port;\n;   'port'                 - to listen on a TCP socket to all addresses\n;                            (IPv6 and IPv4-mapped) on a specific port;\n;   '/path/to/unix/socket' - to listen on a unix socket.\n; Note: This value is mandatory.\nlisten = /run/php/php8.3-fpm.sock\n\n; Set listen(2) backlog.\n; Default Value: 511 (-1 on Linux, FreeBSD and OpenBSD)\n;listen.backlog = 511\n\n; Set permissions for unix socket, if one is used. In Linux, read/write\n; permissions must be set in order to allow connections from a web server. Many\n; BSD-derived systems allow connections regardless of permissions. The owner\n; and group can be specified either by name or by their numeric IDs.\n; Default Values: Owner is set to the master process running user. If the group\n;                 is not set, the owner's group is used. Mode is set to 0660.\nlisten.owner = www-data\nlisten.group = www-data\n;listen.mode = 0660\n\n; When POSIX Access Control Lists are supported you can set them using\n; these options, value is a comma separated list of user/group names.\n; When set, listen.owner and listen.group are ignored\n;listen.acl_users =\n;listen.acl_groups =\n\n; List of addresses (IPv4/IPv6) of FastCGI clients which are allowed to connect.\n; Equivalent to the FCGI_WEB_SERVER_ADDRS environment variable in the original\n; PHP FCGI (5.2.2+). Makes sense only with a tcp listening socket. Each address\n; must be separated by a comma. If this value is left blank, connections will be\n; accepted from any ip address.\n; Default Value: any\n;listen.allowed_clients = 127.0.0.1\n\n; Set the associated the route table (FIB). FreeBSD only\n; Default Value: -1\n;listen.setfib = 1\n\n; Specify the nice(2) priority to apply to the pool processes (only if set)\n; The value can vary from -19 (highest priority) to 20 (lower priority)\n; Note: - It will only work if the FPM master process is launched as root\n;       - The pool processes will inherit the master process priority\n;         unless it specified otherwise\n; Default Value: no set\n; process.priority = -19\n\n; Set the process dumpable flag (PR_SET_DUMPABLE prctl for Linux or\n; PROC_TRACE_CTL procctl for FreeBSD) even if the process user\n; or group is different than the master process user. It allows to create process\n; core dump and ptrace the process for the pool user.\n; Default Value: no\n; process.dumpable = yes\n\n; Choose how the process manager will control the number of child processes.\n; Possible Values:\n;   static  - a fixed number (pm.max_children) of child processes;\n;   dynamic - the number of child processes are set dynamically based on the\n;             following directives. With this process management, there will be\n;             always at least 1 children.\n;             pm.max_children      - the maximum number of children that can\n;                                    be alive at the same time.\n;             pm.start_servers     - the number of children created on startup.\n;             pm.min_spare_servers - the minimum number of children in 'idle'\n;                                    state (waiting to process). If the number\n;                                    of 'idle' processes is less than this\n;                                    number then some children will be created.\n;             pm.max_spare_servers - the maximum number of children in 'idle'\n;                                    state (waiting to process). If the number\n;                                    of 'idle' processes is greater than this\n;                                    number then some children will be killed.\n;             pm.max_spawn_rate    - the maximum number of rate to spawn child\n;                                    processes at once.\n;  ondemand - no children are created at startup. Children will be forked when\n;             new requests will connect. The following parameter are used:\n;             pm.max_children           - the maximum number of children that\n;                                         can be alive at the same time.\n;             pm.process_idle_timeout   - The number of seconds after which\n;                                         an idle process will be killed.\n; Note: This value is mandatory.\npm = dynamic\n\n; The number of child processes to be created when pm is set to 'static' and the\n; maximum number of child processes when pm is set to 'dynamic' or 'ondemand'.\n; This value sets the limit on the number of simultaneous requests that will be\n; served. Equivalent to the ApacheMaxClients directive with mpm_prefork.\n; Equivalent to the PHP_FCGI_CHILDREN environment variable in the original PHP\n; CGI. The below defaults are based on a server without much resources. Don't\n; forget to tweak pm.* to fit your needs.\n; Note: Used when pm is set to 'static', 'dynamic' or 'ondemand'\n; Note: This value is mandatory.\npm.max_children = 5\n\n; The number of child processes created on startup.\n; Note: Used only when pm is set to 'dynamic'\n; Default Value: (min_spare_servers + max_spare_servers) / 2\npm.start_servers = 2\n\n; The desired minimum number of idle server processes.\n; Note: Used only when pm is set to 'dynamic'\n; Note: Mandatory when pm is set to 'dynamic'\npm.min_spare_servers = 1\n\n; The desired maximum number of idle server processes.\n; Note: Used only when pm is set to 'dynamic'\n; Note: Mandatory when pm is set to 'dynamic'\npm.max_spare_servers = 3\n\n; The number of rate to spawn child processes at once.\n; Note: Used only when pm is set to 'dynamic'\n; Note: Mandatory when pm is set to 'dynamic'\n; Default Value: 32\n;pm.max_spawn_rate = 32\n\n; The number of seconds after which an idle process will be killed.\n; Note: Used only when pm is set to 'ondemand'\n; Default Value: 10s\n;pm.process_idle_timeout = 10s;\n\n; The number of requests each child process should execute before respawning.\n; This can be useful to work around memory leaks in 3rd party libraries. For\n; endless request processing specify '0'. Equivalent to PHP_FCGI_MAX_REQUESTS.\n; Default Value: 0\n;pm.max_requests = 500\n\n; The URI to view the FPM status page. If this value is not set, no URI will be\n; recognized as a status page. It shows the following information:\n;   pool                 - the name of the pool;\n;   process manager      - static, dynamic or ondemand;\n;   start time           - the date and time FPM has started;\n;   start since          - number of seconds since FPM has started;\n;   accepted conn        - the number of request accepted by the pool;\n;   listen queue         - the number of request in the queue of pending\n;                          connections (see backlog in listen(2));\n;   max listen queue     - the maximum number of requests in the queue\n;                          of pending connections since FPM has started;\n;   listen queue len     - the size of the socket queue of pending connections;\n;   idle processes       - the number of idle processes;\n;   active processes     - the number of active processes;\n;   total processes      - the number of idle + active processes;\n;   max active processes - the maximum number of active processes since FPM\n;                          has started;\n;   max children reached - number of times, the process limit has been reached,\n;                          when pm tries to start more children (works only for\n;                          pm 'dynamic' and 'ondemand');\n; Value are updated in real time.\n; Example output:\n;   pool:                 www\n;   process manager:      static\n;   start time:           01/Jul/2011:17:53:49 +0200\n;   start since:          62636\n;   accepted conn:        190460\n;   listen queue:         0\n;   max listen queue:     1\n;   listen queue len:     42\n;   idle processes:       4\n;   active processes:     11\n;   total processes:      15\n;   max active processes: 12\n;   max children reached: 0\n;\n; By default the status page output is formatted as text/plain. Passing either\n; 'html', 'xml' or 'json' in the query string will return the corresponding\n; output syntax. Example:\n;   http://www.foo.bar/status\n;   http://www.foo.bar/status?json\n;   http://www.foo.bar/status?html\n;   http://www.foo.bar/status?xml\n;\n; By default the status page only outputs short status. Passing 'full' in the\n; query string will also return status for each pool process.\n; Example:\n;   http://www.foo.bar/status?full\n;   http://www.foo.bar/status?json&full\n;   http://www.foo.bar/status?html&full\n;   http://www.foo.bar/status?xml&full\n; The Full status returns for each process:\n;   pid                  - the PID of the process;\n;   state                - the state of the process (Idle, Running, ...);\n;   start time           - the date and time the process has started;\n;   start since          - the number of seconds since the process has started;\n;   requests             - the number of requests the process has served;\n;   request duration     - the duration in \u00b5s of the requests;\n;   request method       - the request method (GET, POST, ...);\n;   request URI          - the request URI with the query string;\n;   content length       - the content length of the request (only with POST);\n;   user                 - the user (PHP_AUTH_USER) (or '-' if not set);\n;   script               - the main script called (or '-' if not set);\n;   last request cpu     - the %cpu the last request consumed\n;                          it's always 0 if the process is not in Idle state\n;                          because CPU calculation is done when the request\n;                          processing has terminated;\n;   last request memory  - the max amount of memory the last request consumed\n;                          it's always 0 if the process is not in Idle state\n;                          because memory calculation is done when the request\n;                          processing has terminated;\n; If the process is in Idle state, then informations are related to the\n; last request the process has served. Otherwise informations are related to\n; the current request being served.\n; Example output:\n;   ************************\n;   pid:                  31330\n;   state:                Running\n;   start time:           01/Jul/2011:17:53:49 +0200\n;   start since:          63087\n;   requests:             12808\n;   request duration:     1250261\n;   request method:       GET\n;   request URI:          /test_mem.php?N=10000\n;   content length:       0\n;   user:                 -\n;   script:               /home/fat/web/docs/php/test_mem.php\n;   last request cpu:     0.00\n;   last request memory:  0\n;\n; Note: There is a real-time FPM status monitoring sample web page available\n;       It's available in: /usr/share/php/8.3/fpm/status.html\n;\n; Note: The value must start with a leading slash (/). The value can be\n;       anything, but it may not be a good idea to use the .php extension or it\n;       may conflict with a real PHP file.\n; Default Value: not set\n;pm.status_path = /status\n\n; The address on which to accept FastCGI status request. This creates a new\n; invisible pool that can handle requests independently. This is useful\n; if the main pool is busy with long running requests because it is still possible\n; to get the status before finishing the long running requests.\n;\n; Valid syntaxes are:\n;   'ip.add.re.ss:port'    - to listen on a TCP socket to a specific IPv4 address on\n;                            a specific port;\n;   '[ip:6:addr:ess]:port' - to listen on a TCP socket to a specific IPv6 address on\n;                            a specific port;\n;   'port'                 - to listen on a TCP socket to all addresses\n;                            (IPv6 and IPv4-mapped) on a specific port;\n;   '/path/to/unix/socket' - to listen on a unix socket.\n; Default Value: value of the listen option\n;pm.status_listen = 127.0.0.1:9001\n\n; The ping URI to call the monitoring page of FPM. If this value is not set, no\n; URI will be recognized as a ping page. This could be used to test from outside\n; that FPM is alive and responding, or to\n; - create a graph of FPM availability (rrd or such);\n; - remove a server from a group if it is not responding (load balancing);\n; - trigger alerts for the operating team (24/7).\n; Note: The value must start with a leading slash (/). The value can be\n;       anything, but it may not be a good idea to use the .php extension or it\n;       may conflict with a real PHP file.\n; Default Value: not set\n;ping.path = /ping\n\n; This directive may be used to customize the response of a ping request. The\n; response is formatted as text/plain with a 200 response code.\n; Default Value: pong\n;ping.response = pong\n\n; The access log file\n; Default: not set\n;access.log = log/$pool.access.log\n\n; The access log format.\n; The following syntax is allowed\n;  %%: the '%' character\n;  %C: %CPU used by the request\n;      it can accept the following format:\n;      - %{user}C for user CPU only\n;      - %{system}C for system CPU only\n;      - %{total}C  for user + system CPU (default)\n;  %d: time taken to serve the request\n;      it can accept the following format:\n;      - %{seconds}d (default)\n;      - %{milliseconds}d\n;      - %{milli}d\n;      - %{microseconds}d\n;      - %{micro}d\n;  %e: an environment variable (same as $_ENV or $_SERVER)\n;      it must be associated with embraces to specify the name of the env\n;      variable. Some examples:\n;      - server specifics like: %{REQUEST_METHOD}e or %{SERVER_PROTOCOL}e\n;      - HTTP headers like: %{HTTP_HOST}e or %{HTTP_USER_AGENT}e\n;  %f: script filename\n;  %l: content-length of the request (for POST request only)\n;  %m: request method\n;  %M: peak of memory allocated by PHP\n;      it can accept the following format:\n;      - %{bytes}M (default)\n;      - %{kilobytes}M\n;      - %{kilo}M\n;      - %{megabytes}M\n;      - %{mega}M\n;  %n: pool name\n;  %o: output header\n;      it must be associated with embraces to specify the name of the header:\n;      - %{Content-Type}o\n;      - %{X-Powered-By}o\n;      - %{Transfert-Encoding}o\n;      - ....\n;  %p: PID of the child that serviced the request\n;  %P: PID of the parent of the child that serviced the request\n;  %q: the query string\n;  %Q: the '?' character if query string exists\n;  %r: the request URI (without the query string, see %q and %Q)\n;  %R: remote IP address\n;  %s: status (response code)\n;  %t: server time the request was received\n;      it can accept a strftime(3) format:\n;      %d/%b/%Y:%H:%M:%S %z (default)\n;      The strftime(3) format must be encapsulated in a %{<strftime_format>}t tag\n;      e.g. for a ISO8601 formatted timestring, use: %{%Y-%m-%dT%H:%M:%S%z}t\n;  %T: time the log has been written (the request has finished)\n;      it can accept a strftime(3) format:\n;      %d/%b/%Y:%H:%M:%S %z (default)\n;      The strftime(3) format must be encapsulated in a %{<strftime_format>}t tag\n;      e.g. for a ISO8601 formatted timestring, use: %{%Y-%m-%dT%H:%M:%S%z}t\n;  %u: remote user\n;\n; Default: \"%R - %u %t \\\"%m %r\\\" %s\"\n;access.format = \"%R - %u %t \\\"%m %r%Q%q\\\" %s %f %{milli}d %{kilo}M %C%%\"\n\n; A list of request_uri values which should be filtered from the access log.\n;\n; As a security precuation, this setting will be ignored if:\n;     - the request method is not GET or HEAD; or\n;     - there is a request body; or\n;     - there are query parameters; or\n;     - the response code is outwith the successful range of 200 to 299\n;\n; Note: The paths are matched against the output of the access.format tag \"%r\".\n;       On common configurations, this may look more like SCRIPT_NAME than the\n;       expected pre-rewrite URI.\n;\n; Default Value: not set\n;access.suppress_path[] = /ping\n;access.suppress_path[] = /health_check.php\n\n; The log file for slow requests\n; Default Value: not set\n; Note: slowlog is mandatory if request_slowlog_timeout is set\n;slowlog = log/$pool.log.slow\n\n; The timeout for serving a single request after which a PHP backtrace will be\n; dumped to the 'slowlog' file. A value of '0s' means 'off'.\n; Available units: s(econds)(default), m(inutes), h(ours), or d(ays)\n; Default Value: 0\n;request_slowlog_timeout = 0\n\n; Depth of slow log stack trace.\n; Default Value: 20\n;request_slowlog_trace_depth = 20\n\n; The timeout for serving a single request after which the worker process will\n; be killed. This option should be used when the 'max_execution_time' ini option\n; does not stop script execution for some reason. A value of '0' means 'off'.\n; Available units: s(econds)(default), m(inutes), h(ours), or d(ays)\n; Default Value: 0\n;request_terminate_timeout = 0\n\n; The timeout set by 'request_terminate_timeout' ini option is not engaged after\n; application calls 'fastcgi_finish_request' or when application has finished and\n; shutdown functions are being called (registered via register_shutdown_function).\n; This option will enable timeout limit to be applied unconditionally\n; even in such cases.\n; Default Value: no\n;request_terminate_timeout_track_finished = no\n\n; Set open file descriptor rlimit.\n; Default Value: system defined value\n;rlimit_files = 1024\n\n; Set max core size rlimit.\n; Possible Values: 'unlimited' or an integer greater or equal to 0\n; Default Value: system defined value\n;rlimit_core = 0\n\n; Chroot to this directory at the start. This value must be defined as an\n; absolute path. When this value is not set, chroot is not used.\n; Note: you can prefix with '$prefix' to chroot to the pool prefix or one\n; of its subdirectories. If the pool prefix is not set, the global prefix\n; will be used instead.\n; Note: chrooting is a great security feature and should be used whenever\n;       possible. However, all PHP paths will be relative to the chroot\n;       (error_log, sessions.save_path, ...).\n; Default Value: not set\n;chroot =\n\n; Chdir to this directory at the start.\n; Note: relative path can be used.\n; Default Value: current directory or / when chroot\n;chdir = /var/www\n\n; Redirect worker stdout and stderr into main error log. If not set, stdout and\n; stderr will be redirected to /dev/null according to FastCGI specs.\n; Note: on highloaded environment, this can cause some delay in the page\n; process time (several ms).\n; Default Value: no\n;catch_workers_output = yes\n\n; Decorate worker output with prefix and suffix containing information about\n; the child that writes to the log and if stdout or stderr is used as well as\n; log level and time. This options is used only if catch_workers_output is yes.\n; Settings to \"no\" will output data as written to the stdout or stderr.\n; Default value: yes\n;decorate_workers_output = no\n\n; Clear environment in FPM workers\n; Prevents arbitrary environment variables from reaching FPM worker processes\n; by clearing the environment in workers before env vars specified in this\n; pool configuration are added.\n; Setting to \"no\" will make all environment variables available to PHP code\n; via getenv(), $_ENV and $_SERVER.\n; Default Value: yes\n;clear_env = no\n\n; Limits the extensions of the main script FPM will allow to parse. This can\n; prevent configuration mistakes on the web server side. You should only limit\n; FPM to .php extensions to prevent malicious users to use other extensions to\n; execute php code.\n; Note: set an empty value to allow all extensions.\n; Default Value: .php\n;security.limit_extensions = .php .php3 .php4 .php5 .php7\n\n; Pass environment variables like LD_LIBRARY_PATH. All $VARIABLEs are taken from\n; the current environment.\n; Default Value: clean env\n;env[HOSTNAME] = $HOSTNAME\n;env[PATH] = /usr/local/bin:/usr/bin:/bin\n;env[TMP] = /tmp\n;env[TMPDIR] = /tmp\n;env[TEMP] = /tmp\n\n; Additional php.ini defines, specific to this pool of workers. These settings\n; overwrite the values previously defined in the php.ini. The directives are the\n; same as the PHP SAPI:\n;   php_value/php_flag             - you can set classic ini defines which can\n;                                    be overwritten from PHP call 'ini_set'.\n;   php_admin_value/php_admin_flag - these directives won't be overwritten by\n;                                     PHP call 'ini_set'\n; For php_*flag, valid values are on, off, 1, 0, true, false, yes or no.\n\n; Defining 'extension' will load the corresponding shared extension from\n; extension_dir. Defining 'disable_functions' or 'disable_classes' will not\n; overwrite previously defined php.ini values, but will append the new value\n; instead.\n\n; Note: path INI options can be relative and will be expanded with the prefix\n; (pool, global or /usr)\n\n; Default Value: nothing is defined by default except the values in php.ini and\n;                specified at startup with the -d argument\n;php_admin_value[sendmail_path] = /usr/sbin/sendmail -t -i -f www@my.domain.com\n;php_flag[display_errors] = off\n;php_admin_value[error_log] = /var/log/fpm-php.www.log\n;php_admin_flag[log_errors] = on\n;php_admin_value[memory_limit] = 32M\n",
+                        "sha256": "5e30fbcbe0e9c9359202b565984efa2810be7133d009316e621d9a89146c7dfa"
+                    }
+                ],
+                "pool_dirs": [
+                    "/etc/php/8.3/fpm/pool.d"
+                ],
+                "test_ok": true,
+                "test_output": "[29-Nov-2026 17:11:26] NOTICE: \tdecorate_workers_output = yes\n[29-Nov-2026 17:11:26] NOTICE: \tclear_env = yes\n[29-Nov-2026 17:11:26] NOTICE: \tsecurity.limit_extensions = .php .phar\n[29-Nov-2026 17:11:26] NOTICE:  \n[29-Nov-2026 17:11:26] NOTICE: configuration file /etc/php/8.3/fpm/php-fpm.conf test is successful"
+            }
+        ],
+        "cli": [
+            {
+                "binary": "/usr/bin/php",
+                "version": "8.3.6",
+                "branch": "8.3",
+                "ini_path": "/etc/php/8.3/cli/php.ini",
+                "extensions": [
+                    "Core",
+                    "FFI",
+                    "PDO",
+                    "Phar",
+                    "Reflection",
+                    "SPL",
+                    "SimpleXML",
+                    "Zend OPcache",
+                    "Zend OPcache",
+                    "calendar",
+                    "ctype",
+                    "date",
+                    "dom",
+                    "exif",
+                    "fileinfo",
+                    "filter",
+                    "ftp",
+                    "gettext",
+                    "hash",
+                    "iconv",
+                    "json",
+                    "libxml",
+                    "mbstring",
+                    "openssl",
+                    "pcntl",
+                    "pcre",
+                    "posix",
+                    "random",
+                    "readline",
+                    "session",
+                    "shmop",
+                    "sockets",
+                    "sodium",
+                    "standard",
+                    "sysvmsg",
+                    "sysvsem",
+                    "sysvshm",
+                    "tokenizer",
+                    "xml",
+                    "xmlreader",
+                    "xmlwriter",
+                    "xsl",
+                    "zlib"
+                ]
+            }
+        ]
+    },
+    "service.list []": {
+        "available": false,
+        "init": "none",
+        "units": []
+    },
+    "cert.scan []": [],
+    "cert.inspect {\"key_path\":\"/etc/ssl/bn-test/shop.test.key\",\"path\":\"/etc/ssl/bn-test/shop.test.crt\"}": {
+        "path": "/etc/ssl/bn-test/shop.test.crt",
+        "subject": "CN=shop.test",
+        "common_name": "shop.test",
+        "dns_names": [
+            "shop.test"
+        ],
+        "issuer": "CN=shop.test",
+        "serial": "7ff14653bf450c076711629f4468fdbed2754d57",
+        "not_before": "2026-11-29T17:10:34Z",
+        "not_after": "2026-12-29T17:10:34Z",
+        "fingerprint_sha256": "E9:FB:84:3C:68:46:A6:BA:20:40:54:37:20:7A:5B:AA:68:5D:30:DC:22:0A:87:5C:AC:AB:B1:1D:36:01:E1:E5",
+        "key_type": "RSA 2048",
+        "chain_length": 1,
+        "self_signed": true,
+        "key_matches": true
+    },
+    "ping []": {
+        "pong": true,
+        "version": "1.0.0-dev"
+    },
+    "nginx.status []": {
+        "install": {
+            "found": true,
+            "binary": "/usr/sbin/nginx",
+            "conf_path": "/etc/nginx/nginx.conf",
+            "conf_dir": "/etc/nginx",
+            "prefix": "/usr/share/nginx",
+            "found_via": "process",
+            "build": {
+                "version": "1.24.0",
+                "edition": "oss",
+                "built_with": "OpenSSL 3.0.13 30 Jan 2024",
+                "tls_sni": true,
+                "configure_args": [
+                    "--with-cc-opt=-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=/usr/src/nginx-1.24.0-2ubuntu7.21 -fPIC -Wdate-time -D_FORTIFY_SOURCE=3",
+                    "--with-ld-opt=-Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -fPIC",
+                    "--prefix=/usr/share/nginx",
+                    "--conf-path=/etc/nginx/nginx.conf",
+                    "--http-log-path=/var/log/nginx/access.log",
+                    "--error-log-path=stderr",
+                    "--lock-path=/var/lock/nginx.lock",
+                    "--pid-path=/run/nginx.pid",
+                    "--modules-path=/usr/lib/nginx/modules",
+                    "--http-client-body-temp-path=/var/lib/nginx/body",
+                    "--http-fastcgi-temp-path=/var/lib/nginx/fastcgi",
+                    "--http-proxy-temp-path=/var/lib/nginx/proxy",
+                    "--http-scgi-temp-path=/var/lib/nginx/scgi",
+                    "--http-uwsgi-temp-path=/var/lib/nginx/uwsgi",
+                    "--with-compat",
+                    "--with-debug",
+                    "--with-pcre-jit",
+                    "--with-http_ssl_module",
+                    "--with-http_stub_status_module",
+                    "--with-http_realip_module",
+                    "--with-http_auth_request_module",
+                    "--with-http_v2_module",
+                    "--with-http_dav_module",
+                    "--with-http_slice_module",
+                    "--with-threads",
+                    "--with-http_addition_module",
+                    "--with-http_flv_module",
+                    "--with-http_gunzip_module",
+                    "--with-http_gzip_static_module",
+                    "--with-http_mp4_module",
+                    "--with-http_random_index_module",
+                    "--with-http_secure_link_module",
+                    "--with-http_sub_module",
+                    "--with-mail_ssl_module",
+                    "--with-stream_ssl_module",
+                    "--with-stream_ssl_preread_module",
+                    "--with-stream_realip_module",
+                    "--with-http_geoip_module=dynamic",
+                    "--with-http_image_filter_module=dynamic",
+                    "--with-http_perl_module=dynamic",
+                    "--with-http_xslt_module=dynamic",
+                    "--with-mail=dynamic",
+                    "--with-stream=dynamic",
+                    "--with-stream_geoip_module=dynamic"
+                ],
+                "prefix": "/usr/share/nginx",
+                "conf_path": "/etc/nginx/nginx.conf",
+                "pid_path": "/run/nginx.pid",
+                "error_log_path": "stderr",
+                "http_log_path": "/var/log/nginx/access.log",
+                "modules_path": "/usr/lib/nginx/modules",
+                "with": [
+                    "compat",
+                    "debug",
+                    "pcre-jit",
+                    "http_ssl_module",
+                    "http_stub_status_module",
+                    "http_realip_module",
+                    "http_auth_request_module",
+                    "http_v2_module",
+                    "http_dav_module",
+                    "http_slice_module",
+                    "threads",
+                    "http_addition_module",
+                    "http_flv_module",
+                    "http_gunzip_module",
+                    "http_gzip_static_module",
+                    "http_mp4_module",
+                    "http_random_index_module",
+                    "http_secure_link_module",
+                    "http_sub_module",
+                    "mail_ssl_module",
+                    "stream_ssl_module",
+                    "stream_ssl_preread_module",
+                    "stream_realip_module"
+                ],
+                "without": null,
+                "add_modules": null,
+                "add_dynamic_modules": null,
+                "raw": "nginx version: nginx/1.24.0 (Ubuntu)\nbuilt with OpenSSL 3.0.13 30 Jan 2024\nTLS SNI support enabled\nconfigure arguments: --with-cc-opt='-g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=. -flto=auto -ffat-lto-objects -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/nginx-Yge79N/nginx-1.24.0=/usr/src/nginx-1.24.0-2ubuntu7.21 -fPIC -Wdate-time -D_FORTIFY_SOURCE=3' --with-ld-opt='-Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -Wl,-z,now -fPIC' --prefix=/usr/share/nginx --conf-path=/etc/nginx/nginx.conf --http-log-path=/var/log/nginx/access.log --error-log-path=stderr --lock-path=/var/lock/nginx.lock --pid-path=/run/nginx.pid --modules-path=/usr/lib/nginx/modules --http-client-body-temp-path=/var/lib/nginx/body --http-fastcgi-temp-path=/var/lib/nginx/fastcgi --http-proxy-temp-path=/var/lib/nginx/proxy --http-scgi-temp-path=/var/lib/nginx/scgi --http-uwsgi-temp-path=/var/lib/nginx/uwsgi --with-compat --with-debug --with-pcre-jit --with-http_ssl_module --with-http_stub_status_module --with-http_realip_module --with-http_auth_request_module --with-http_v2_module --with-http_dav_module --with-http_slice_module --with-threads --with-http_addition_module --with-http_flv_module --with-http_gunzip_module --with-http_gzip_static_module --with-http_mp4_module --with-http_random_index_module --with-http_secure_link_module --with-http_sub_module --with-mail_ssl_module --with-stream_ssl_module --with-stream_ssl_preread_module --with-stream_realip_module --with-http_geoip_module=dynamic --with-http_image_filter_module=dynamic --with-http_perl_module=dynamic --with-http_xslt_module=dynamic --with-mail=dynamic --with-stream=dynamic --with-stream_geoip_module=dynamic\n"
+            },
+            "master_pid": 20,
+            "running": true,
+            "tried": [
+                "/usr/sbin/nginx"
+            ],
+            "error_log": "/var/log/nginx/error.log"
+        },
+        "running": true,
+        "pid": 20,
+        "init": "none"
+    }
+}

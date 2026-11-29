@@ -10,14 +10,14 @@ const appRoutes: RouteRecordRaw[] = [
   { path: 'websites', name: 'websites', component: unavailable, meta: { section: 'websites' } },
   { path: 'proxy', name: 'proxy', component: unavailable, meta: { section: 'proxy' } },
   { path: 'ssl', name: 'ssl', component: unavailable, meta: { section: 'ssl' } },
-  { path: 'config', name: 'config', component: unavailable, meta: { section: 'config' } },
+  { path: 'config', name: 'config', component: () => import('@/pages/config/ConfigFilesPage.vue'), meta: { section: 'config' } },
   { path: 'logs', name: 'logs', component: unavailable, meta: { section: 'logs' } },
   { path: 'monitoring', name: 'monitoring', component: unavailable, meta: { section: 'monitoring' } },
   { path: 'security', name: 'security', component: unavailable, meta: { section: 'security' } },
   { path: 'php', name: 'php', component: unavailable, meta: { section: 'php' } },
   { path: 'services', name: 'services', component: unavailable, meta: { section: 'services' } },
   { path: 'backups', name: 'backups', component: unavailable, meta: { section: 'backups' } },
-  { path: 'discovery', name: 'discovery', component: unavailable, meta: { section: 'discovery' } },
+  { path: 'discovery', name: 'discovery', component: () => import('@/pages/discovery/DiscoveryPage.vue'), meta: { section: 'discovery' } },
   { path: 'settings', name: 'settings', component: () => import('@/pages/settings/SettingsPage.vue'), meta: { section: 'settings' } },
 ]
 

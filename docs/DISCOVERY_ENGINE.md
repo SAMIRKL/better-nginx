@@ -10,15 +10,20 @@ reads files. It never writes, reloads or normalizes.
 
 ```text
 RunDiscoveryJob
-  ├─ agent nginx.discover   → binary, -V output, -T output + exit code, service units
-  ├─ agent php.discover     → fpm + cli installs, pool files, -tt output, services
-  ├─ agent service.list     → nginx/php units + state
+  ├─ agent nginx.detect     → binary, -V build info, conf path, error_log, unit, running
+  ├─ agent agent.info       → policy roots (what the agent may read at all)
+  ├─ agent nginx.dump       → -T output + exit code (stderr kept for the UI)
+  ├─ agent file.tree        → sites-available / conf.d etc., to find files nginx does NOT load
+  ├─ agent file.read        → contents of those unloaded files (symlink targets of loaded files skipped)
+  ├─ agent file.stat        → sha256 / size / mtime for every file
+  ├─ agent php.detect       → fpm + cli installs, pool files, -tt output, listener state
+  ├─ agent service.list     → nginx/php units + state (empty without systemd)
   ├─ BuildInfoParser        → version, edition, prefix, conf path, pid path, modules
   ├─ DumpSplitter           → split -T output into files ("# configuration file X:")
   ├─ Parser per file        → lossless AST, confidence
   ├─ ConfigAnalyzer         → server blocks, server_name, listen, root, ssl_*, upstreams,
   │                           fastcgi_pass/proxy_pass refs, include graph, log paths
-  ├─ CertificateDiscovery   → every ssl_certificate path + /etc/letsencrypt/live → agent cert.inspect
+  ├─ cert.scan + cert.inspect → every ssl_certificate path + /etc/letsencrypt/live (public part only)
   ├─ CapabilityRegistry     → available / unavailable / unknown per feature
   └─ persist (one transaction) → discovered_services, discovered_configurations,
                                  configuration_files, php_versions, php_pools, certificates
@@ -108,3 +113,16 @@ upstreams, PHP versions, FPM services, unknown/invalid files, warnings) and lets
 
 "Import" creates panel records pointing at the original file. It never rewrites it.
 Editing an imported site requires **Adopt**, which snapshots the file first.
+
+## Run status
+
+| status | meaning |
+|---|---|
+| `completed` | nginx -T succeeded and every file parsed fully |
+| `partial` | nginx loads fine but some files (usually unloaded ones) have syntax errors or were only partly understood |
+| `failed` | nginx -T failed (nginx can't load its own config) or nginx wasn't found. The UI shows the stderr, never "done" |
+
+Testing: `tests/Unit/Nginx/*` (parser, splitter, analyzer, capabilities, local) and
+`tests/Feature/DiscoveryTest.php`, which replays responses recorded from the real sandbox agent
+(`php artisan bn:record-agent`, fixture `tests/Fixtures/agent/sandbox.json`). The recording was
+also checked live: discovery + import against the sandbox over the unix socket.

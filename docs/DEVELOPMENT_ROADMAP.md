@@ -8,32 +8,32 @@ Test locations:
 - **server** = needs a real Ubuntu/Debian VM with systemd (not run yet unless stated)
 
 ## Phase 1 — Foundation
-- [ ] Repository setup (monorepo, gitignore, README, LICENSE)
-- [ ] Laravel setup (Sanctum SPA, apiwrapper, SQLite WAL/FK pragmas)
-- [ ] Vue setup (TS, Pinia, Router, Tailwind 4, i18n en/fa + RTL)
-- [ ] Database schema (all tables from the brief)
-- [ ] Design system (ui components, dark/light, toasts, confirm dialog, command palette)
-- [ ] Authentication (login, logout, password change, lockout, rate limit, audit)
-- [ ] Application layout (collapsible sidebar, breadcrumbs, experience modes)
-- [ ] Initial docs
+- [x] Repository setup (monorepo, gitignore, README, LICENSE)
+- [x] Laravel setup (Sanctum SPA, apiwrapper, SQLite WAL/FK pragmas)
+- [x] Vue setup (TS, Pinia, Router, Tailwind 4, i18n en/fa + RTL)
+- [x] Database schema (all tables from the brief)
+- [x] Design system (ui components, dark/light, toasts, confirm dialog, command palette)
+- [x] Authentication (login, logout, password change, lockout, rate limit, audit)
+- [x] Application layout (collapsible sidebar, breadcrumbs, experience modes)
+- [x] Initial docs
 
 ## Phase 2 — Discovery engine
-- [ ] Nginx detection (binary, -V parser, -T splitter)
-- [ ] PHP / PHP-FPM detection (multi version, pools, sockets)
-- [ ] SSL discovery
-- [ ] Service discovery (systemd + no-systemd fallback)
-- [ ] Config parser (lossless AST, confidence)
-- [ ] Capability registry
-- [ ] Discovery UI + Import Wizard
+- [x] Nginx detection (binary, -V parser, -T splitter) — local + sandbox
+- [~] PHP / PHP-FPM detection (multi version, pools, sockets) — sandbox has one version (8.3); multi-version only unit tested
+- [x] SSL discovery — sandbox (self-signed), letsencrypt layout unit tested only
+- [~] Service discovery (systemd + no-systemd fallback) — sandbox has no systemd; systemctl parsing unit tested, real systemd = **server** (not run)
+- [x] Config parser (lossless AST, confidence) — local
+- [x] Capability registry — local + sandbox
+- [x] Discovery UI + Import Wizard — vitest + API checked against the sandbox agent; browser click-through not done (browser automation was unavailable)
 
 ## Phase 3 — System agent
-- [ ] Go agent, unix socket, SO_PEERCRED, HMAC
-- [ ] Operation allowlist + param validation
-- [ ] Path policy
-- [ ] Nginx ops (test, reload, restart, status)
-- [ ] PHP-FPM ops
-- [ ] Audit log
-- [ ] Integration tests (sandbox)
+- [x] Go agent, unix socket, SO_PEERCRED, HMAC — local + sandbox
+- [x] Operation allowlist + param validation
+- [x] Path policy — local + sandbox
+- [~] Nginx ops (test, reload, restart, status) — sandbox via signals; systemd path = **server** (not run)
+- [~] PHP-FPM ops — sandbox via USR2; systemd path = **server** (not run)
+- [x] Audit log (agent jsonl + panel audit_logs)
+- [x] Integration tests (sandbox) — `scripts/sandbox-test.sh`
 
 ## Phase 4 — Configuration engine
 - [ ] Template engine + config builder

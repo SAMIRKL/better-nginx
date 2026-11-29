@@ -1,0 +1,7 @@
+# half finished edit, never enabled
+server {
+    listen 80;
+    server_name broken.test
+    location / {
+        proxy_pass http://127.0.0.1:4000;
+    }

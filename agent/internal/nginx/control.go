@@ -122,8 +122,12 @@ func (m *Manager) Control(ctx context.Context, action string) (ControlResult, er
 		return out, ops.ErrWith("nginx_action_failed", err.Error(), detail)
 	}
 
-	// give nginx a moment to spawn workers / exit
+	// give nginx a moment to spawn workers / exit, then wait for the error log to
+	// go quiet. A failed bind() is retried 5 times 500ms apart by the master, and
+	// those lines keep coming (with a stale cached timestamp) after the first one.
+	// Judging too early lets them leak into the next operation's window.
 	time.Sleep(700 * time.Millisecond)
+	m.waitLogQuiet(inst, 900*time.Millisecond, 5*time.Second)
 	m.fillState(ctx, inst, &out)
 
 	if emerg := m.newEmergLines(inst, logBefore); len(emerg) > 0 {
@@ -210,6 +214,29 @@ func (m *Manager) errorLogSize(inst Install) int64 {
 		return -1
 	}
 	return st.Size()
+}
+
+// waitLogQuiet blocks until the error log size hasn't changed for `quiet`,
+// or `max` passed. No error log -> returns right away.
+func (m *Manager) waitLogQuiet(inst Install, quiet, max time.Duration) {
+	last := m.errorLogSize(inst)
+	if last < 0 {
+		return
+	}
+	deadline := time.Now().Add(max)
+	stableSince := time.Now()
+	for time.Now().Before(deadline) {
+		time.Sleep(150 * time.Millisecond)
+		cur := m.errorLogSize(inst)
+		if cur != last {
+			last = cur
+			stableSince = time.Now()
+			continue
+		}
+		if time.Since(stableSince) >= quiet {
+			return
+		}
+	}
 }
 
 // newEmergLines reads what got appended to the error log since `before` and

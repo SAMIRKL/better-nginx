@@ -53,4 +53,32 @@ Poll `GET /api/v1/operations/{id}` →
 The full, current endpoint list (with request fields) is maintained in the table below.
 Request validation rules live in `backend/app/Http/Requests/API/REST/V1/Dashboard/*`.
 
-_(filled in as endpoints land — see bottom of file)_
+All under `/api/v1`. Everything except login needs the session (`auth:sanctum`); POST/PUT/DELETE need
+the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that touches the server.
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/auth/login` | `{username, password, remember?}`, throttle:login, lockout after repeated failures |
+| GET | `/auth/me` | current user |
+| POST | `/auth/logout` | |
+| PUT | `/auth/profile` | `{name, email?}` |
+| PUT | `/auth/password` | `{current_password, password, password_confirmation}`, other sessions signed out |
+| GET | `/system/health` | never fails: `{agent:{available,error,version}, nginx:{installed,version,edition,status}, discovery, version, unread_notifications}` |
+| GET | `/system/info` | os / kernel / cpu / memory from the agent |
+| GET | `/system/ports` | listening ports with process name |
+| GET | `/search?q=` | `[{type: website\|certificate\|file, id, label, hint}]` |
+| GET | `/operations` | paginated, newest first |
+| GET | `/operations/{id}` | see "Long-running operations" |
+| GET | `/discovery` | paginated runs |
+| GET | `/discovery/latest` | latest run with summary, warnings, capabilities, configurations, services, or `null` |
+| GET | `/discovery/{id}` | one run |
+| POST | `/discovery/run` | 202 `{operation_id, run_id, status}`; returns the running one if a run is already going |
+| GET | `/discovery/servers` | import candidates `{key, file, line, server_names, listen, type, ssl, root, loaded, confidence, ownership, imported_website_id, importable, reason}` |
+| POST | `/discovery/import` | `{all: true}` or `{servers: ["/path:line", ...]}` → `{imported:[{key, website_id, name}], skipped:[{key, reason}]}`. Never touches files |
+| GET | `/config/files` | paginated, filters `search`, `ownership`, `role`; no content |
+| GET | `/config/files/{id}` | content (read live through the agent), parse errors, analysis, `writable:false` for non managed |
+| GET | `/nginx/status` | install + running state + stub_status if configured |
+| POST | `/nginx/test` | nginx -t; 422 with `details.output` when it fails |
+| POST | `/nginx/{start\|stop\|reload\|restart}` | runs nginx -t first (except stop); 422 `verify_failed` if the result isn't live (e.g. bind() failed on reload) |
+
+Agent errors map to `503` (`agent_unavailable`) or `422` (`details.code` = agent error code).
