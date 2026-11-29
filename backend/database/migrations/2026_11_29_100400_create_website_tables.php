@@ -1,0 +1,162 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('site_templates', function (Blueprint $table) {
+            $table->id();
+            $table->string('name'); // laravel, wordpress, ...
+            $table->unsignedInteger('version')->default(1);
+            $table->string('type'); // static | php | proxy | custom
+            $table->string('label')->nullable();
+            $table->text('description')->nullable();
+            $table->longText('content');
+            $table->boolean('is_builtin')->default(true);
+            $table->timestamps();
+
+            $table->unique(['name', 'version']);
+        });
+
+        Schema::create('upstreams', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->string('source')->default('managed'); // managed | discovered
+            $table->string('method')->default('round_robin'); // round_robin | least_conn | ip_hash | hash | random
+            $table->string('hash_key')->nullable();
+            $table->unsignedInteger('keepalive')->nullable();
+            $table->json('settings')->nullable();
+            $table->unsignedBigInteger('configuration_file_id')->nullable()->index();
+            $table->timestamps();
+
+            $table->foreign('configuration_file_id')->references(columns: 'id')->on(table: 'configuration_files')->nullOnDelete();
+        });
+
+        Schema::create('upstream_servers', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('upstream_id')->index();
+            $table->string('address'); // 127.0.0.1:3000 or unix:/run/app.sock
+            $table->unsignedInteger('weight')->default(1);
+            $table->unsignedInteger('max_fails')->nullable();
+            $table->string('fail_timeout')->nullable();
+            $table->boolean('backup')->default(false);
+            $table->boolean('down')->default(false);
+            $table->timestamps();
+
+            $table->foreign('upstream_id')->references(columns: 'id')->on(table: 'upstreams')->cascadeOnDelete();
+        });
+
+        Schema::create('websites', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->string('type')->index(); // static | php | proxy | custom
+            $table->string('source')->default('managed'); // managed | imported
+            $table->string('status')->default('pending')->index(); // pending | enabled | disabled | error
+            $table->string('template')->nullable();
+            $table->unsignedInteger('template_version')->nullable();
+            $table->string('document_root')->nullable();
+            $table->unsignedBigInteger('php_version_id')->nullable()->index();
+            $table->unsignedBigInteger('php_pool_id')->nullable()->index();
+            $table->unsignedBigInteger('certificate_id')->nullable()->index();
+            $table->unsignedBigInteger('upstream_id')->nullable()->index();
+            $table->unsignedBigInteger('configuration_file_id')->nullable()->index();
+            $table->boolean('https_redirect')->default(false);
+            $table->boolean('http2')->default(true);
+            $table->string('access_log')->nullable();
+            $table->string('error_log')->nullable();
+            $table->json('settings')->nullable();
+            $table->text('custom_directives')->nullable();
+            $table->text('custom_config')->nullable(); // full server block for type=custom
+            $table->timestamp('last_deployed_at')->nullable();
+            $table->timestamps();
+
+            $table->foreign('php_version_id')->references(columns: 'id')->on(table: 'php_versions')->nullOnDelete();
+            $table->foreign('php_pool_id')->references(columns: 'id')->on(table: 'php_pools')->nullOnDelete();
+            $table->foreign('certificate_id')->references(columns: 'id')->on(table: 'certificates')->nullOnDelete();
+            $table->foreign('upstream_id')->references(columns: 'id')->on(table: 'upstreams')->nullOnDelete();
+            $table->foreign('configuration_file_id')->references(columns: 'id')->on(table: 'configuration_files')->nullOnDelete();
+        });
+
+        Schema::create('domains', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('website_id')->index();
+            $table->string('name')->index();
+            $table->boolean('is_primary')->default(false);
+            $table->timestamps();
+
+            $table->unique(['website_id', 'name']);
+            $table->foreign('website_id')->references(columns: 'id')->on(table: 'websites')->cascadeOnDelete();
+        });
+
+        // a server {} block, either generated by us or found in a discovered file
+        Schema::create('virtual_hosts', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('website_id')->nullable()->index();
+            $table->unsignedBigInteger('configuration_file_id')->index();
+            $table->unsignedInteger('block_index')->default(0);
+            $table->unsignedInteger('line')->nullable();
+            $table->json('server_names')->nullable();
+            $table->json('listen')->nullable();
+            $table->boolean('ssl')->default(false);
+            $table->string('root')->nullable();
+            $table->json('locations')->nullable();
+            $table->timestamps();
+
+            $table->foreign('website_id')->references(columns: 'id')->on(table: 'websites')->cascadeOnDelete();
+            $table->foreign('configuration_file_id')->references(columns: 'id')->on(table: 'configuration_files')->cascadeOnDelete();
+        });
+
+        Schema::create('proxy_locations', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('website_id')->index();
+            $table->string('path')->default('/');
+            $table->string('match')->default('prefix'); // prefix | exact | regex
+            $table->unsignedBigInteger('upstream_id')->nullable()->index();
+            $table->string('target')->nullable(); // http://127.0.0.1:3000 when there's no upstream
+            $table->boolean('websocket')->default(false);
+            $table->boolean('cache')->default(false);
+            $table->boolean('buffering')->default(true);
+            $table->json('headers')->nullable();
+            $table->json('timeouts')->nullable();
+            $table->unsignedInteger('sort')->default(0);
+            $table->timestamps();
+
+            $table->foreign('website_id')->references(columns: 'id')->on(table: 'websites')->cascadeOnDelete();
+            $table->foreign('upstream_id')->references(columns: 'id')->on(table: 'upstreams')->nullOnDelete();
+        });
+
+        Schema::create('security_rules', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('website_id')->nullable()->index(); // null = global (http level)
+            $table->string('type')->index();
+            $table->boolean('enabled')->default(true);
+            $table->json('settings')->nullable();
+            $table->timestamps();
+
+            $table->foreign('website_id')->references(columns: 'id')->on(table: 'websites')->cascadeOnDelete();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('security_rules');
+        Schema::dropIfExists('proxy_locations');
+        Schema::dropIfExists('virtual_hosts');
+        Schema::dropIfExists('domains');
+        Schema::dropIfExists('websites');
+        Schema::dropIfExists('upstream_servers');
+        Schema::dropIfExists('upstreams');
+        Schema::dropIfExists('site_templates');
+    }
+};

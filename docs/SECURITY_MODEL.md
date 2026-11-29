@@ -1,0 +1,105 @@
+# Security model
+
+Better Nginx edits web server config as root. That's a big deal, so the design goal is:
+**a full compromise of the Laravel app must not equal root.** It should only be able to do
+what the agent's allowlist lets it do, on the paths the root-owned policy file lists.
+
+## Trust boundaries
+
+| Component | Runs as | Can reach |
+|-----------|---------|-----------|
+| Browser   | —       | panel HTTPS only |
+| Panel (FrankenPHP + Laravel), worker, scheduler | `betternginx` (no shell, no sudo) | its own data dir, the agent socket |
+| Agent     | `root`  | allowlisted binaries and policy paths |
+
+The `betternginx` user is not in `sudoers`, has `/usr/sbin/nologin` as shell, and owns
+only `/var/lib/better-nginx` (0750) and `/var/log/better-nginx/panel` .
+
+## Agent IPC
+
+- Transport: HTTP/1.1 over a unix socket `/run/better-nginx/agent.sock`, mode `0660`,
+  owner `root:betternginx`. Never TCP. Not reachable from the network at all.
+- Peer check: the agent reads `SO_PEERCRED` and only accepts uids listed in
+  `allowed_uids` (betternginx + root by default).
+- Request auth: `X-BN-Timestamp` + `X-BN-Signature = hex(HMAC-SHA256(key, ts + "\n" + body))`.
+  Key is 32 random bytes in `/etc/better-nginx/agent.key` (`0640 root:betternginx`).
+  Timestamps older than 30s are rejected and each `request_id` is only accepted once
+  (60s replay window).
+  The socket permission is the real gate; the HMAC is defense in depth (e.g. if someone
+  loosens the socket mode by mistake).
+- Body limit 8 MiB, strict JSON decoding (unknown fields rejected).
+
+## Operation allowlist
+
+The agent exposes a fixed set of named operations (`nginx.test`, `config.deploy`,
+`logs.read`, ...). There is no "run command" operation and no way to pass argv through.
+Each operation builds its own argv internally, e.g. `nginx.test` always runs
+`<detected nginx binary> -t -c <detected main conf>`; the caller can't choose flags.
+
+Executables the agent may run (resolved to absolute paths at startup, never via a shell):
+
+- the detected nginx binary (`-V`, `-t`, `-T`, `-s reload`, `-c`)
+- detected `php-fpm*` binaries (`-v`, `-t`, `-tt`, `-m`, `-i`) and `php*` CLI binaries (`-v`, `-m`, `--ini`)
+- `systemctl` (`show`, `list-unit-files`, `is-active`, `reload`, `restart`, `start`, `stop`)
+  — only for units matching `service_patterns` (default `nginx`, `openresty`, `angie`,
+  `php*-fpm`, `php-fpm*`)
+- `apt-get install --no-upgrade -y` with package names matching
+  `^php[0-9]\.[0-9]-[a-z0-9-]+$` (PHP install workflow; explicit admin action only)
+
+## Path policy
+
+`/etc/better-nginx/agent.json` (root:root 0600) lists:
+
+- `read_roots` – where `file.read` / `file.list` may look (nginx conf dir, php conf dirs)
+- `write_roots` – where `config.deploy` may write (nginx conf dir, php-fpm pool dirs)
+- `log_roots` – where `logs.read` may read (default `/var/log/nginx` + dirs from `nginx -V`)
+
+Every path goes through the same check: must be absolute, `filepath.Clean`ed, no NUL,
+then the *parent directory* is resolved with `EvalSymlinks` and must still be under a
+root. Targets that are symlinks pointing outside the roots are refused. `..` tricks die at
+the Clean + resolve step.
+
+Private keys get extra treatment:
+
+- `file.read` refuses any file whose content contains a `PRIVATE KEY-----` PEM header.
+- Keys are only ever written by `cert.import` / `acme.issue` into
+  `/var/lib/better-nginx/certs/<name>/privkey.pem` (0600 root) and never returned.
+- `cert.inspect` returns public metadata only (subject, SANs, issuer, validity, fingerprint).
+
+## Audit
+
+- Agent: one JSON line per request in `/var/log/better-nginx/agent-audit.log`
+  (time, peer uid, op, sanitized params — content/key fields are replaced by their sha256
+  and length — result, duration).
+- Panel: `audit_logs` table for every sensitive action (login, failed login, deploy,
+  rollback, reload, adopt, cert issue/import, backup/restore, settings change). Login
+  failures store the IP and username but never the attempted password.
+
+## Panel authentication
+
+- Single admin account in v1, bcrypt (Laravel default `Hash`), min 10 chars.
+- Sanctum SPA (stateful) auth: session cookie `HttpOnly`, `SameSite=Lax`, `Secure` when
+  served over HTTPS (always in prod), CSRF via `XSRF-TOKEN` cookie + header.
+- Rate limits: login 5/min per IP+username and 20/min per IP; API 120/min per session.
+  After 10 failed attempts for a username the account is locked for 15 minutes
+  (`users.locked_until`).
+- Session lifetime configurable (default 120 min idle), session regenerated on login,
+  invalidated on logout and on password change (other sessions are dropped too).
+
+## Secrets at rest
+
+- DNS provider API tokens: `encrypted` cast (APP_KEY), never returned by the API
+  (resources only expose `has_credentials: true`).
+- Backups are encrypted by the agent with AES-256-GCM using `/etc/better-nginx/backup.key`
+  (root only). The panel can download the encrypted archive but can't read private keys
+  inside it.
+- `nginx -T` output can contain secrets (auth headers, upstream credentials). It's only
+  transferred over the agent socket and stored in the SQLite DB which is `0640` and owned
+  by `betternginx`. It's never logged.
+
+## Things we explicitly don't claim
+
+- No WAF. The security module writes real nginx directives (allow/deny, limit_req,
+  auth_basic, headers). That's access control and hardening, not a web application firewall.
+- No Nginx Plus license. Plus-only features (API, active health checks) only appear if the
+  binary actually reports `nginx-plus`.

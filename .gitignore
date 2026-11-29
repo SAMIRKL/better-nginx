@@ -1,0 +1,16 @@
+# build output
+/backend/public/app/
+/agent/bin/
+/dist/
+/build/
+
+# deps
+node_modules/
+
+# local stuff
+.env
+*.log
+.DS_Store
+.idea/
+.vscode/
+/tests/integration/.sandbox/

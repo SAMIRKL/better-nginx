@@ -1,0 +1,46 @@
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import AppLayout from '@/layouts/AppLayout.vue'
+
+const unavailable = () => import('@/pages/ModuleUnavailablePage.vue')
+
+// section = the nav key, used for breadcrumbs + document title
+const appRoutes: RouteRecordRaw[] = [
+  { path: '', name: 'dashboard', component: () => import('@/pages/dashboard/DashboardPage.vue'), meta: { section: 'dashboard' } },
+  { path: 'websites', name: 'websites', component: unavailable, meta: { section: 'websites' } },
+  { path: 'proxy', name: 'proxy', component: unavailable, meta: { section: 'proxy' } },
+  { path: 'ssl', name: 'ssl', component: unavailable, meta: { section: 'ssl' } },
+  { path: 'config', name: 'config', component: unavailable, meta: { section: 'config' } },
+  { path: 'logs', name: 'logs', component: unavailable, meta: { section: 'logs' } },
+  { path: 'monitoring', name: 'monitoring', component: unavailable, meta: { section: 'monitoring' } },
+  { path: 'security', name: 'security', component: unavailable, meta: { section: 'security' } },
+  { path: 'php', name: 'php', component: unavailable, meta: { section: 'php' } },
+  { path: 'services', name: 'services', component: unavailable, meta: { section: 'services' } },
+  { path: 'backups', name: 'backups', component: unavailable, meta: { section: 'backups' } },
+  { path: 'discovery', name: 'discovery', component: unavailable, meta: { section: 'discovery' } },
+  { path: 'settings', name: 'settings', component: () => import('@/pages/settings/SettingsPage.vue'), meta: { section: 'settings' } },
+]
+
+const routes: RouteRecordRaw[] = [
+  { path: '/login', name: 'login', component: () => import('@/pages/auth/LoginPage.vue'), meta: { guest: true } },
+  { path: '/', component: AppLayout, children: appRoutes, meta: { requiresAuth: true } },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
+]
+
+const router = createRouter({
+  history: createWebHistory('/'),
+  routes,
+  scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  if (!auth.checked) await auth.fetchMe()
+
+  if (to.matched.some((r) => r.meta.requiresAuth) && !auth.isLoggedIn) {
+    return { name: 'login', query: to.fullPath !== '/' ? { redirect: to.fullPath } : undefined }
+  }
+  if (to.meta.guest && auth.isLoggedIn) return { path: '/' }
+})
+
+export default router

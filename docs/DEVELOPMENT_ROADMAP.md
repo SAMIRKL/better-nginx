@@ -1,0 +1,103 @@
+# Development roadmap & checklist
+
+Legend: `[x]` done and tested · `[~]` done, only partly tested (see note) · `[ ]` not done
+
+Test locations:
+- **local** = ran on the dev machine (unit/feature tests, vitest, go test)
+- **sandbox** = ran inside the docker sandbox (`tests/integration`) against real nginx + php-fpm
+- **server** = needs a real Ubuntu/Debian VM with systemd (not run yet unless stated)
+
+## Phase 1 — Foundation
+- [ ] Repository setup (monorepo, gitignore, README, LICENSE)
+- [ ] Laravel setup (Sanctum SPA, apiwrapper, SQLite WAL/FK pragmas)
+- [ ] Vue setup (TS, Pinia, Router, Tailwind 4, i18n en/fa + RTL)
+- [ ] Database schema (all tables from the brief)
+- [ ] Design system (ui components, dark/light, toasts, confirm dialog, command palette)
+- [ ] Authentication (login, logout, password change, lockout, rate limit, audit)
+- [ ] Application layout (collapsible sidebar, breadcrumbs, experience modes)
+- [ ] Initial docs
+
+## Phase 2 — Discovery engine
+- [ ] Nginx detection (binary, -V parser, -T splitter)
+- [ ] PHP / PHP-FPM detection (multi version, pools, sockets)
+- [ ] SSL discovery
+- [ ] Service discovery (systemd + no-systemd fallback)
+- [ ] Config parser (lossless AST, confidence)
+- [ ] Capability registry
+- [ ] Discovery UI + Import Wizard
+
+## Phase 3 — System agent
+- [ ] Go agent, unix socket, SO_PEERCRED, HMAC
+- [ ] Operation allowlist + param validation
+- [ ] Path policy
+- [ ] Nginx ops (test, reload, restart, status)
+- [ ] PHP-FPM ops
+- [ ] Audit log
+- [ ] Integration tests (sandbox)
+
+## Phase 4 — Configuration engine
+- [ ] Template engine + config builder
+- [ ] Validation
+- [ ] Snapshots
+- [ ] Transactional deploy (agent)
+- [ ] Rollback
+- [ ] External change detection
+
+## Phase 5 — Website management
+- [ ] Website CRUD, enable/disable, clone, delete
+- [ ] Static / PHP / proxy / custom types
+- [ ] Templates (static, php, wordpress, laravel, node, nextjs, websocket, proxy, custom)
+- [ ] Import existing website (read-only) + adopt
+- [ ] Quick website wizard
+
+## Phase 6 — SSL & reverse proxy
+- [ ] ACME HTTP-01 (agent, x/crypto/acme)
+- [ ] DNS-01 provider architecture (+ Cloudflare)
+- [ ] Certificate import, details, assignment
+- [ ] Auto renewal + renewal logs
+- [ ] Reverse proxy hosts, upstreams, LB methods, websocket, cache, timeouts
+
+## Phase 7 — Advanced management
+- [ ] PHP manager (pools CRUD, service control)
+- [ ] Config editor (Monaco, diff, validate, apply, history)
+- [ ] Security manager
+- [ ] Service manager
+- [ ] Backup manager
+
+## Phase 8 — Monitoring & logs
+- [ ] System metrics + retention
+- [ ] Nginx stub_status metrics
+- [ ] PHP-FPM worker metrics
+- [ ] Log viewer (paginated, filters, live tail, download)
+- [ ] Dashboard charts
+- [ ] Notifications
+
+## Phase 9 — Installer & production
+- [ ] install.sh (18 stages, report)
+- [ ] uninstall.sh (preserving by default)
+- [ ] Update manager (signed packages, rollback)
+- [ ] Hardening review
+- [ ] Release packaging script
+- [ ] Admin docs
+
+## Technical risks
+
+| Risk | Impact | Mitigation |
+|------|--------|-----------|
+| `nginx -T` / `-t` behave differently without root (can't open logs/pid) | false negatives in discovery | always run via the root agent |
+| Reload succeeds but workers fail to bind (port in use) | silent outage | Verify stage checks unit state + scans error log tail for `[emerg]` after reload |
+| Parser misses an exotic syntax (lua blocks, map with regex, `if` with parens) | wrong analysis | lossless AST + `partial` confidence; we never regenerate unmanaged files from the AST |
+| SQLite lock contention (web + worker + scheduler) | `database is locked` | WAL + busy_timeout 5000 + short transactions |
+| FrankenPHP static binary not available for arch | panel won't start | documented fallback runtime (see ARCHITECTURE §9) |
+| No systemd (containers, WSL) | service control fails | agent init detection + `nginx -s` fallback |
+| ACME rate limits during testing | locked out for a week | staging directory URL is the default until the admin flips "production" |
+| Debian 13 / Ubuntu 22.04 package differences | installer breakage | installer only needs `curl`, `ca-certificates`, `tar`, `openssl`; everything else is bundled |
+
+## Dependencies
+
+Runtime on the target server: `curl`, `tar`, `ca-certificates`, `openssl`, systemd (optional,
+recommended), nginx (any build, not installed by us unless the admin asks).
+Bundled: FrankenPHP static binary (PHP 8.4), Go agent static binary, Laravel vendor dir,
+built SPA.
+Dev: PHP ≥ 8.3 + composer, Node ≥ 22, Go ≥ 1.22 (toolchain auto-download to 1.24), Docker
+for the sandbox.
