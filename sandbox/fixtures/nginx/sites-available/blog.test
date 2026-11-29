@@ -1,0 +1,32 @@
+# hand written before better nginx existed - discovery must find this and leave it alone
+server {
+    listen 80;
+    listen [::]:80;
+    server_name blog.test www.blog.test;
+
+    root /var/www/blog;
+    index index.php index.html;
+
+    access_log /var/log/nginx/blog.access.log;
+    error_log /var/log/nginx/blog.error.log warn;
+
+    client_max_body_size 32m;
+
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+    }
+
+    location ~* \.(css|js|png|jpg|svg|woff2)$ {
+        expires 30d;
+        add_header Cache-Control "public";
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}

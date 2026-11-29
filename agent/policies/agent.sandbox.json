@@ -1,0 +1,12 @@
+{
+  "socket": "/run/better-nginx/agent.sock",
+  "socket_group": "betternginx",
+  "key_file": "/run/better-nginx/agent.key",
+  "backup_key_file": "/etc/better-nginx/backup.key",
+  "allowed_users": [],
+  "allowed_uids": [1000],
+  "audit_log": "/var/log/better-nginx/agent-audit.log",
+  "data_dir": "/var/lib/better-nginx",
+  "acme_webroot": "/var/lib/better-nginx-acme",
+  "init": "none"
+}

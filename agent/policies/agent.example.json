@@ -1,0 +1,27 @@
+{
+  "socket": "/run/better-nginx/agent.sock",
+  "socket_group": "betternginx",
+  "key_file": "/etc/better-nginx/agent.key",
+  "backup_key_file": "/etc/better-nginx/backup.key",
+  "allowed_users": ["betternginx"],
+  "audit_log": "/var/log/better-nginx/agent-audit.log",
+  "data_dir": "/var/lib/better-nginx",
+  "acme_webroot": "/var/lib/better-nginx-acme",
+
+  "nginx": { "binary": "", "conf": "", "prefix": "", "unit": "" },
+
+  "read_roots": ["/etc/nginx", "/etc/php"],
+  "write_roots": ["/etc/nginx"],
+  "log_roots": ["/var/log/nginx"],
+  "cert_roots": ["/etc/letsencrypt", "/etc/ssl", "/etc/nginx"],
+  "auto_roots": true,
+
+  "managed_dir_name": "better-nginx",
+  "service_patterns": ["nginx", "openresty", "angie", "php*-fpm", "php-fpm*", "php*-php-fpm", "better-nginx-*"],
+  "stub_status_url": "http://127.0.0.1:8089/better-nginx-status",
+  "php_extra_binaries": [],
+  "allow_package_install": true,
+  "init": "auto",
+  "install_dir": "/opt/better-nginx",
+  "panel_user": "betternginx"
+}
