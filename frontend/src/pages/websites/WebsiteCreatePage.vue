@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Check, AlertTriangle, ArrowLeft, ArrowRight, Globe, Code2, Server, FileCode2 } from 'lucide-vue-next'
 import BnPageHeader from '@/components/ui/BnPageHeader.vue'
@@ -21,6 +21,7 @@ import type { WebsiteActionResult, WebsiteInput, WebsiteOptions, WebsitePreview,
 
 const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const toast = useToastStore()
 const system = useSystemStore()
 const uiStore = useUiStore()
@@ -38,6 +39,8 @@ const form = reactive<WebsiteInput>({
   name: '', template: '', domains: [], document_root: null, php_pool_id: null, proxy_target: null, upstream_id: null,
   certificate_id: null, https_redirect: false, http2: true, ipv6: false, websocket: null, client_max_body_size: null,
   custom_directives: null, custom_config: null,
+  proxy_connect_timeout: null, proxy_read_timeout: null, proxy_send_timeout: null, proxy_buffering: null,
+  proxy_cache: false, proxy_cache_valid: null, proxy_headers: [], routes: [],
 })
 const errors = ref<Record<string, string>>({})
 const creating = ref(false)
@@ -60,6 +63,15 @@ function pickTemplate(name: string) {
   form.template = name
   step.value = 'domains'
 }
+
+// "Create reverse proxy" lands here with ?template=proxy
+watch(
+  () => templates.data.value,
+  (list) => {
+    const wanted = String(route.query.template ?? '')
+    if (list?.some((x) => x.name === wanted) && !form.template) pickTemplate(wanted)
+  },
+)
 
 // first domain fills in the obvious defaults, the admin can still change them
 watch(
@@ -104,6 +116,8 @@ const fieldStep: Record<string, Step> = {
   template: 'template', domains: 'domains', name: 'details', document_root: 'details', php_pool_id: 'details',
   proxy_target: 'details', upstream_id: 'details', custom_config: 'details', certificate_id: 'options',
   https_redirect: 'options', client_max_body_size: 'options', custom_directives: 'options',
+  proxy_connect_timeout: 'options', proxy_read_timeout: 'options', proxy_send_timeout: 'options', proxy_buffering: 'options',
+  proxy_cache: 'options', proxy_cache_valid: 'options', proxy_headers: 'options', routes: 'options',
 }
 
 function showErrors(e: ApiError) {

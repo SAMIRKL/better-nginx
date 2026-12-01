@@ -178,6 +178,33 @@ class ManagedLayout
     }
 
     /**
+     * Our hook loads upstreams/ too. When the admin wired the managed dir by hand
+     * they may have included sites/ only; returns the line to add in that case.
+     */
+    public function upstreamsMissing(?array $integration = null): ?string
+    {
+        $integration ??= $this->integration();
+        if (($integration['via'] ?? null) === 'hook' || $integration['status'] !== 'present') {
+            // our own hook, or not integrated yet (the hook will be added)
+            return null;
+        }
+        $dir = $this->dir('upstreams');
+        $pattern = '#^\s*include\s+["\']?' . preg_quote($dir, '#') . '/#m';
+        $sources = [];
+        if ($integration['via'] === 'main_config') {
+            $sources[] = $this->agent->call('file.read', ['path' => $this->confPath()])['content'] ?? '';
+        } else {
+            $sources[] = (string) ConfigurationFile::where('path', $integration['include'] ?? '')->value('content');
+        }
+        foreach ($sources as $content) {
+            if (preg_match($pattern, $content)) {
+                return null;
+            }
+        }
+        return "include {$dir}/*.conf;";
+    }
+
+    /**
      * Adds the hook file to the change set when it isn't there yet.
      * Returns false when we can't integrate automatically.
      */

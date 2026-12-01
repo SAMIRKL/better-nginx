@@ -10,6 +10,9 @@ use App\Http\Controllers\API\REST\V1\Dashboard\OperationController;
 use App\Http\Controllers\API\REST\V1\Dashboard\ConfigurationFileController;
 use App\Http\Controllers\API\REST\V1\Dashboard\DeploymentController;
 use App\Http\Controllers\API\REST\V1\Dashboard\WebsiteController;
+use App\Http\Controllers\API\REST\V1\Dashboard\UpstreamController;
+use App\Http\Controllers\API\REST\V1\Dashboard\CertificateController;
+use App\Http\Controllers\API\REST\V1\Dashboard\DnsProviderController;
 
 Route::prefix('/v1')->group(function () {
 
@@ -65,6 +68,29 @@ Route::prefix('/v1')->group(function () {
             Route::post('/websites/{website}/enable', [WebsiteController::class, 'enable'])->whereNumber('website');
             Route::post('/websites/{website}/disable', [WebsiteController::class, 'disable'])->whereNumber('website');
             Route::post('/websites/{website}/clone', [WebsiteController::class, 'clone'])->whereNumber('website');
+        });
+
+        Route::get('/ssl/certificates', [CertificateController::class, 'index']);
+        Route::get('/ssl/certificates/{certificate}', [CertificateController::class, 'show'])->whereNumber('certificate');
+        Route::get('/ssl/options', [CertificateController::class, 'options']);
+        Route::get('/ssl/dns-providers', [DnsProviderController::class, 'index']);
+        Route::get('/proxy/upstreams', [UpstreamController::class, 'index']);
+        Route::get('/proxy/upstreams/{upstream}', [UpstreamController::class, 'show'])->whereNumber('upstream');
+        Route::post('/proxy/upstreams/preview', [UpstreamController::class, 'preview']);
+        Route::middleware('throttle:system-actions')->group(function () {
+            // the precheck makes outgoing http requests, so it is throttled too
+            Route::post('/ssl/precheck', [CertificateController::class, 'precheck']);
+            Route::post('/ssl/issue', [CertificateController::class, 'issue']);
+            Route::post('/ssl/import', [CertificateController::class, 'import']);
+            Route::put('/ssl/certificates/{certificate}', [CertificateController::class, 'update'])->whereNumber('certificate');
+            Route::post('/ssl/certificates/{certificate}/renew', [CertificateController::class, 'renew'])->whereNumber('certificate');
+            Route::post('/ssl/certificates/{certificate}/recheck', [CertificateController::class, 'recheck'])->whereNumber('certificate');
+            Route::delete('/ssl/certificates/{certificate}', [CertificateController::class, 'destroy'])->whereNumber('certificate');
+            Route::post('/ssl/dns-providers', [DnsProviderController::class, 'store']);
+            Route::delete('/ssl/dns-providers/{dnsProvider}', [DnsProviderController::class, 'destroy'])->whereNumber('dnsProvider');
+            Route::post('/proxy/upstreams', [UpstreamController::class, 'store']);
+            Route::put('/proxy/upstreams/{upstream}', [UpstreamController::class, 'update'])->whereNumber('upstream');
+            Route::delete('/proxy/upstreams/{upstream}', [UpstreamController::class, 'destroy'])->whereNumber('upstream');
         });
 
         Route::get('/nginx/status', [NginxController::class, 'status']);

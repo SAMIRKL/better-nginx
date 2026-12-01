@@ -151,33 +151,31 @@ const preview = ref<WebsitePreview | null>(null)
 const previewing = ref(false)
 const template = computed(() => templates.data.value?.find((x) => x.name === w.value?.template) ?? null)
 
-function resetForm() {
-  const s = w.value
-  if (!s) return
-  form.value = {
+function fromSite(s: WebsiteDetail): WebsiteInput {
+  return {
     name: s.name, template: s.template ?? 'custom', domains: [...s.domains], document_root: s.document_root,
     php_pool_id: s.php_pool_id, proxy_target: s.settings.proxy_target, upstream_id: s.upstream_id,
     certificate_id: s.certificate_id, https_redirect: s.https_redirect, http2: s.http2, ipv6: s.settings.ipv6,
     websocket: s.settings.websocket, client_max_body_size: s.settings.client_max_body_size,
     custom_directives: s.custom_directives, custom_config: s.custom_config,
+    proxy_connect_timeout: s.settings.proxy_connect_timeout, proxy_read_timeout: s.settings.proxy_read_timeout,
+    proxy_send_timeout: s.settings.proxy_send_timeout, proxy_buffering: s.settings.proxy_buffering,
+    proxy_cache: s.settings.proxy_cache, proxy_cache_valid: s.settings.proxy_cache_valid,
+    proxy_headers: s.settings.proxy_headers.map((h) => ({ ...h })),
+    // upstream is the display name the API adds, not something we send back
+    routes: s.routes.map((r) => ({ path: r.path, match: r.match, target: r.target, upstream_id: r.upstream_id, websocket: r.websocket, strip_prefix: r.strip_prefix })),
   }
+}
+
+function resetForm() {
+  if (!w.value) return
+  form.value = fromSite(w.value)
   preview.value = null
   errors.value = {}
 }
 watch(w, resetForm, { immediate: true })
 
-const dirty = computed(() => {
-  const s = w.value
-  const f = form.value
-  if (!s || !f) return false
-  return JSON.stringify(f) !== JSON.stringify({
-    name: s.name, template: s.template ?? 'custom', domains: s.domains, document_root: s.document_root,
-    php_pool_id: s.php_pool_id, proxy_target: s.settings.proxy_target, upstream_id: s.upstream_id,
-    certificate_id: s.certificate_id, https_redirect: s.https_redirect, http2: s.http2, ipv6: s.settings.ipv6,
-    websocket: s.settings.websocket, client_max_body_size: s.settings.client_max_body_size,
-    custom_directives: s.custom_directives, custom_config: s.custom_config,
-  })
-})
+const dirty = computed(() => !!w.value && !!form.value && JSON.stringify(form.value) !== JSON.stringify(fromSite(w.value)))
 
 function payload() {
   return { ...form.value, websocket: form.value?.websocket ?? undefined }
@@ -292,9 +290,10 @@ function openDeployment(depId: number) {
         <BnCard :title="$t('websites.httpsCard')">
           <dl class="grid gap-3 text-sm">
             <div><dt class="text-xs text-slate-500">{{ $t('websites.form.certificate') }}</dt>
-              <dd v-if="w.certificate" class="flex items-center gap-2"><Lock class="h-3.5 w-3.5 text-emerald-600" />{{ w.certificate.name }}
+              <dd v-if="w.certificate" class="flex items-center gap-2"><Lock class="h-3.5 w-3.5 text-emerald-600" /><RouterLink :to="`/ssl/${w.certificate_id}`" class="hover:underline">{{ w.certificate.name }}</RouterLink>
                 <span v-if="w.certificate.not_after" class="text-xs text-slate-500">· {{ $t('websites.expires', { date: new Date(w.certificate.not_after).toLocaleDateString() }) }}</span></dd>
-              <dd v-else class="text-slate-500">{{ $t('websites.httpOnly') }}</dd></div>
+              <dd v-else class="flex flex-wrap items-center gap-2 text-slate-500">{{ $t('websites.httpOnly') }}
+                <RouterLink v-if="w.managed" :to="`/ssl/issue?website=${w.id}`" class="text-xs font-medium text-slate-900 underline dark:text-slate-100">{{ $t('ssl.issue') }}</RouterLink></dd></div>
             <div v-if="w.certificate"><dt class="text-xs text-slate-500">{{ $t('websites.form.httpsRedirect') }}</dt><dd>{{ w.https_redirect ? $t('common.yes') : $t('common.no') }}</dd></div>
             <div v-if="w.access_log"><dt class="text-xs text-slate-500">{{ $t('websites.logs') }}</dt>
               <dd class="font-mono text-xs" dir="ltr">{{ w.access_log }}<br />{{ w.error_log }}</dd></div>

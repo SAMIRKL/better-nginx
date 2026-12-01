@@ -98,6 +98,21 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | DELETE | `/websites/{id}` | 202; imported websites only lose the panel record (`operation_id: null`) |
 | POST | `/websites/{id}/{enable\|disable}` | 202 operation |
 | POST | `/websites/{id}/clone` | `{name, domains}` → 201; certificate is not copied |
+| GET | `/ssl/certificates` | paginated, `status` filter; expiring / failed first. Never contains key material |
+| GET | `/ssl/certificates/{id}` | detail with paths, DNS provider, websites, last 30 events (with the ACME log lines) |
+| GET | `/ssl/options` | CA directories, default directory, email, DNS providers, key types, renew window, `ssl` capability, ACME webroot, managed websites |
+| POST | `/ssl/precheck` | `{domains}` → `[{domain, resolves, addresses, points_here, http_reached, http_error}]`; fetches a real token through each domain |
+| POST | `/ssl/issue` | `{domains, challenge, dns_provider_id?, directory, email?, key_type, auto_renew, website_ids[], https_redirect}` → 202 `{certificate, operation_id}`. http-01 runs the precheck again inside the job and stops before the CA if a domain fails. Wildcards need dns-01; every selected website has to be fully covered |
+| POST | `/ssl/import` | `{name?, certificate, private_key, chain?}` → 201; 422 `key_mismatch` / `invalid_pem` from the agent. Validation errors never echo the input |
+| PUT | `/ssl/certificates/{id}` | `{auto_renew, acme_email}`; renewable (panel ACME) certificates only |
+| POST | `/ssl/certificates/{id}/renew` | 202 operation; 422 for imported / certbot certificates |
+| POST | `/ssl/certificates/{id}/recheck` | re-reads the files through the agent |
+| DELETE | `/ssl/certificates/{id}` | 422 while a website uses it; files are removed only for certificates the panel stored |
+| GET / POST / DELETE | `/ssl/dns-providers` | store verifies the token through the agent first (422 when the provider rejects it); tokens are never returned; delete refused while auto-renewing certificates use it |
+| GET | `/proxy/upstreams` | `{upstreams, methods[{name, available}], keepalive, active_health_checks}` — methods follow the nginx build |
+| GET | `/proxy/upstreams/{id}` | one upstream with servers, `used_by`, file |
+| POST | `/proxy/upstreams/preview` | the generated file, nothing saved |
+| POST / PUT / DELETE | `/proxy/upstreams[/{id}]` | 201/202 with `operation_id`; discovered upstreams are read only (422); delete refused while used |
 | GET | `/nginx/status` | install + running state + stub_status if configured |
 | POST | `/nginx/test` | nginx -t; 422 with `details.output` when it fails |
 | POST | `/nginx/{start\|stop\|reload\|restart}` | runs nginx -t first (except stop); 422 `verify_failed` if the result isn't live (e.g. bind() failed on reload) |

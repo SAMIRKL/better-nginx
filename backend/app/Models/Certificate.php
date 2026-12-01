@@ -34,6 +34,38 @@ class Certificate extends Model
     }
 
     /**
+     * Fields from the agent's certificate info (cert.inspect / acme.issue / cert.import).
+     */
+    public function fillFromInfo(array $info): self
+    {
+        $this->fill([
+            'domains' => ($info['dns_names'] ?? []) ?: array_values(array_filter([$info['common_name'] ?? null])),
+            'subject' => $info['subject'] ?? null,
+            'issuer' => $info['issuer'] ?? null,
+            'serial' => $info['serial'] ?? null,
+            'fingerprint_sha256' => $info['fingerprint_sha256'] ?? null,
+            'key_type' => $info['key_type'] ?? null,
+            'not_before' => isset($info['not_before']) ? \Illuminate\Support\Carbon::parse($info['not_before']) : null,
+            'not_after' => isset($info['not_after']) ? \Illuminate\Support\Carbon::parse($info['not_after']) : null,
+        ]);
+        $this->refreshStatus();
+        return $this;
+    }
+
+    /**
+     * certbot renews its own certificates, we only show them.
+     */
+    public function isCertbot(): bool
+    {
+        return str_starts_with((string) $this->cert_path, '/etc/letsencrypt/');
+    }
+
+    public function canRenew(): bool
+    {
+        return $this->source === 'acme' && $this->managed;
+    }
+
+    /**
      * Recompute status from the validity dates. pending/failed stay as they are until there's a cert.
      */
     public function refreshStatus(): void

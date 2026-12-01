@@ -52,11 +52,15 @@ Test locations:
 - [ ] Re-generate a website with a newer template version (no template has a v2 yet)
 
 ## Phase 6 — SSL & reverse proxy
-- [ ] ACME HTTP-01 (agent, x/crypto/acme)
-- [ ] DNS-01 provider architecture (+ Cloudflare)
-- [ ] Certificate import, details, assignment
-- [ ] Auto renewal + renewal logs
-- [ ] Reverse proxy hosts, upstreams, LB methods, websocket, cache, timeouts
+- [x] ACME HTTP-01 (agent, x/crypto/acme) — sandbox against Pebble (issue, renew, rollback, reload); **not run against real Let's Encrypt**
+- [x] Domain precheck before any CA request (DNS + a real token fetched through each domain) — local + sandbox
+- [x] DNS-01 provider architecture (+ Cloudflare) — local with a faked agent only; **Cloudflare never called for real**
+- [x] Certificate import, details, assignment, delete — local + sandbox (import, key mismatch, no key in responses or the audit log)
+- [x] Auto renewal + renewal logs (`certificates:renew` twice a day, reload, rollback to the previous pair if nginx refuses) — local + sandbox
+- [x] Reverse proxy hosts (proxy websites), path routes, websocket, cache, timeouts, extra headers — local + sandbox (curl)
+- [x] Upstreams with round robin / least_conn / ip_hash / hash / random, weights, backup, keepalive, passive health checks — local + sandbox (balancing seen with curl)
+- [x] SSL and Proxy UI — vitest only; not clicked through in a real browser yet
+- [ ] Active health checks (open source nginx has none; only shown when the build reports them)
 
 ## Phase 7 — Advanced management
 - [ ] PHP manager (pools CRUD, service control)

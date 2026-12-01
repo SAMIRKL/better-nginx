@@ -41,7 +41,20 @@ export interface WebsiteDetail extends Website {
   php_pool_id: number | null
   upstream_id: number | null
   certificate_id: number | null
-  settings: { proxy_target: string | null; websocket: boolean | null; client_max_body_size: string | null; ipv6: boolean }
+  settings: {
+    proxy_target: string | null
+    websocket: boolean | null
+    client_max_body_size: string | null
+    ipv6: boolean
+    proxy_connect_timeout: string | null
+    proxy_read_timeout: string | null
+    proxy_send_timeout: string | null
+    proxy_buffering: boolean | null
+    proxy_cache: boolean
+    proxy_cache_valid: string | null
+    proxy_headers: import('./proxy').ProxyHeader[]
+  }
+  routes: import('./proxy').ProxyRoute[]
   custom_directives: string | null
   custom_config: string | null
   access_log: string | null
@@ -77,6 +90,14 @@ export interface WebsiteInput {
   client_max_body_size: string | null
   custom_directives: string | null
   custom_config: string | null
+  proxy_connect_timeout: string | null
+  proxy_read_timeout: string | null
+  proxy_send_timeout: string | null
+  proxy_buffering: boolean | null
+  proxy_cache: boolean
+  proxy_cache_valid: string | null
+  proxy_headers: import('./proxy').ProxyHeader[]
+  routes: import('./proxy').ProxyRoute[]
 }
 
 export interface WebsitePreview {

@@ -4,7 +4,9 @@ namespace App\Jobs;
 
 use App\Models\Deployment;
 use App\Models\Operation;
+use App\Models\Upstream;
 use App\Models\Website;
+use App\Services\Proxy\UpstreamManager;
 use App\Services\Websites\WebsiteManager;
 use App\Services\Config\DeploymentService;
 use Illuminate\Bus\Queueable;
@@ -35,6 +37,8 @@ class DeployConfigJob implements ShouldQueue
             $deployment = $service->execute($deployment, $op);
             if ($deployment->subject instanceof Website) {
                 app(WebsiteManager::class)->deployed($deployment->subject, $deployment);
+            } elseif ($deployment->subject instanceof Upstream) {
+                app(UpstreamManager::class)->deployed($deployment->subject, $deployment);
             }
             $result = ['deployment_id' => $deployment->id, 'status' => $deployment->status, 'restore_status' => $deployment->restore_status];
             if ($deployment->succeeded()) {

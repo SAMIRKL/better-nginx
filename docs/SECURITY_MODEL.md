@@ -89,7 +89,13 @@ Private keys get extra treatment:
 ## Secrets at rest
 
 - DNS provider API tokens: `encrypted` cast (APP_KEY), never returned by the API
-  (resources only expose `has_credentials: true`).
+  (the list shows name, driver and zone only). A token is checked with the provider
+  through the agent before it's saved.
+- Certificate private keys: written by the agent (`0600`, root) and only referenced by
+  path. The panel receives a key once on import and passes it straight to the agent; it is
+  not stored in the DB, not echoed in validation errors, and the agent audit log replaces
+  any `private_key` / PEM key content with a fingerprint. On renewal the previous pair is
+  kept as `.prev` so a refused reload can roll back.
 - Backups are encrypted by the agent with AES-256-GCM using `/etc/better-nginx/backup.key`
   (root only). The panel can download the encrypted archive but can't read private keys
   inside it.

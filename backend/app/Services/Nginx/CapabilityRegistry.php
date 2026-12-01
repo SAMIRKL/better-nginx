@@ -31,6 +31,7 @@ class CapabilityRegistry
         'upstream_hash' => 'http_upstream_hash_module',
         'upstream_least_conn' => 'http_upstream_least_conn_module',
         'upstream_keepalive' => 'http_upstream_keepalive_module',
+        'upstream_random' => 'http_upstream_random_module',
         'grpc' => 'http_grpc_module',
     ];
 

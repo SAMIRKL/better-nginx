@@ -5,6 +5,7 @@ import BnInput from '@/components/ui/BnInput.vue'
 import BnSelect from '@/components/ui/BnSelect.vue'
 import BnTextarea from '@/components/ui/BnTextarea.vue'
 import BnToggle from '@/components/ui/BnToggle.vue'
+import ProxyOptions from './ProxyOptions.vue'
 import { useUiStore } from '@/stores/ui'
 import type { WebsiteInput, WebsiteOptions, WebsiteTemplate } from '@/types/website'
 
@@ -148,6 +149,8 @@ const certMismatch = computed(() => {
       </div>
 
       <BnInput v-model="form.client_max_body_size" :label="$t('websites.form.maxBody')" :help="$t('websites.form.maxBodyHelp')" :error="errors.client_max_body_size" placeholder="1m" mono ltr class="max-w-xs" />
+
+      <ProxyOptions v-if="needs('proxy') || advanced" v-model="form" :options="options" :errors="errors" :proxy="needs('proxy')" :routes="advanced" />
 
       <template v-if="advanced">
         <BnToggle v-model="form.ipv6" :label="$t('websites.form.ipv6')" :description="$t('websites.form.ipv6Help')" />

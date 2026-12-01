@@ -42,7 +42,11 @@ const site = {
   managed: true, primary_domain: 'blog.test', domains: ['blog.test'], ssl: false, certificate: null, https_redirect: false,
   document_root: '/var/www/blog.test/public', php: '8.3', proxy_target: null, last_error: null, last_deployed_at: null, created_at: '2026-12-01T00:00:00Z',
   http2: true, php_pool: { id: 4, name: 'www', listen: '/run/php/php8.3-fpm.sock', listener_ok: true }, php_pool_id: 4, upstream_id: null, certificate_id: null,
-  settings: { proxy_target: null, websocket: null, client_max_body_size: null, ipv6: false },
+  settings: {
+    proxy_target: null, websocket: null, client_max_body_size: null, ipv6: false, proxy_connect_timeout: null, proxy_read_timeout: null,
+    proxy_send_timeout: null, proxy_buffering: null, proxy_cache: false, proxy_cache_valid: null, proxy_headers: [],
+  },
+  routes: [],
   custom_directives: null, custom_config: null, access_log: '/var/log/nginx/blog-test.access.log', error_log: '/var/log/nginx/blog-test.error.log',
   file: { id: 3, path: '/etc/nginx/better-nginx/sites/blog-test.conf', ownership: 'managed', is_enabled: true }, virtual_hosts: [], deployments: [],
 }

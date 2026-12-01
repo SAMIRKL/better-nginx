@@ -7,6 +7,7 @@ use App\Models\Deployment;
 use App\Models\Domain;
 use App\Models\Operation;
 use App\Models\Setting;
+use App\Models\ProxyLocation;
 use App\Models\Website;
 use App\Services\Audit\Audit;
 use App\Services\Config\ChangeSet;
@@ -23,6 +24,10 @@ use Illuminate\Support\Str;
  */
 class WebsiteManager
 {
+    // reverse proxy settings kept in websites.settings
+    const PROXY_SETTINGS = ['proxy_connect_timeout', 'proxy_read_timeout', 'proxy_send_timeout', 'proxy_buffering',
+        'proxy_cache', 'proxy_cache_valid', 'proxy_headers'];
+
     public function __construct(
         protected DeploymentService $deployments,
         protected ManagedLayout $layout,
@@ -63,6 +68,9 @@ class WebsiteManager
             $website->slug = $this->uniqueSlug($data['slug'] ?? $this->normalizeDomains($data['domains'])[0]);
             $website->save();
             $this->syncDomains($website, $data['domains']);
+            if (isset($data['routes'])) {
+                $this->syncRoutes($website, $data['routes']);
+            }
             return $website->refresh();
         });
         try {
@@ -81,12 +89,19 @@ class WebsiteManager
     public function update(Website $website, array $data): array
     {
         $this->assertManaged($website);
-        $previous = ['attributes' => $website->getAttributes(), 'domains' => $website->domains->pluck('name')->all()];
+        $previous = [
+            'attributes' => $website->getAttributes(),
+            'domains' => $website->domains->pluck('name')->all(),
+            'routes' => $this->routesOf($website),
+        ];
         DB::transaction(function () use ($website, $data) {
             $this->fill($website, $data);
             $website->save();
             if (isset($data['domains'])) {
                 $this->syncDomains($website, $data['domains']);
+            }
+            if (isset($data['routes'])) {
+                $this->syncRoutes($website, $data['routes']);
             }
         });
         $website->refresh();
@@ -146,8 +161,12 @@ class WebsiteManager
             'http2' => $source->http2,
             'custom_directives' => $source->custom_directives,
             'custom_config' => $source->custom_config,
+            'routes' => $this->routesOf($source),
             // the certificate is for the old domains, so no tls on the copy
         ];
+        foreach (self::PROXY_SETTINGS as $key) {
+            $data[$key] = $source->setting($key);
+        }
         $result = $this->create($data);
         Audit::record('website.clone', $result['website'], ['from' => $source->id]);
         return $result;
@@ -171,6 +190,15 @@ class WebsiteManager
         $this->fill($website, $data);
         if (isset($data['domains'])) {
             $website->setRelation('domains', collect($this->normalizeDomains($data['domains']))->map(fn ($d, $i) => new Domain(['name' => $d, 'is_primary' => $i === 0])));
+        }
+        if (isset($data['routes'])) {
+            $website->setRelation('proxyLocations', collect($data['routes'])->map(fn ($r) => new ProxyLocation([
+                'path' => $r['path'], 'match' => $r['match'] ?? 'prefix', 'target' => $r['target'] ?? null,
+                'upstream_id' => $r['upstream_id'] ?? null, 'websocket' => (bool) ($r['websocket'] ?? false),
+                'strip_prefix' => (bool) ($r['strip_prefix'] ?? false),
+            ])));
+        } elseif ($existing) {
+            $website->setRelation('proxyLocations', $existing->proxyLocations);
         }
         foreach (['phpPool', 'certificate', 'upstream'] as $relation) {
             $website->unsetRelation($relation);
@@ -276,7 +304,7 @@ class WebsiteManager
         } catch (TemplateException $e) {
             throw new WebsiteException($e->getMessage(), 0, $e);
         }
-        $this->ensureCommon($changes);
+        $this->ensureCommon($changes, $website);
         $integration = $this->layout->integration();
         if (! $this->layout->ensureHook($changes, $integration)) {
             throw new WebsiteException($integration['reason'] ?? 'Nginx has no include where managed websites can be plugged in.');
@@ -307,9 +335,13 @@ class WebsiteManager
         return ['website' => $website, 'deployment' => $deployment->refresh(), 'operation' => $op];
     }
 
-    protected function ensureCommon(ChangeSet $changes): void
+    protected function ensureCommon(ChangeSet $changes, ?Website $website = null): void
     {
-        $content = WebsiteConfigBuilder::commonContent();
+        // the cache zone stays while any managed website uses it
+        $cache = Website::where('source', 'managed')->whereNotIn('status', ['error'])->get()
+            ->contains(fn (Website $w) => (bool) $w->setting('proxy_cache'))
+            || ($website && $website->setting('proxy_cache'));
+        $content = WebsiteConfigBuilder::commonContent($cache);
         $row = ConfigurationFile::where('path', $this->commonPath())->first();
         if (! $row || $row->sha256 !== hash('sha256', $content) || $row->ownership !== 'managed') {
             $changes->write($this->commonPath(), $content);
@@ -351,7 +383,7 @@ class WebsiteManager
             $website->https_redirect = false;
         }
         $settings = $website->settings ?? [];
-        foreach (['proxy_target', 'websocket', 'client_max_body_size', 'ipv6'] as $key) {
+        foreach (['proxy_target', 'websocket', 'client_max_body_size', 'ipv6', ...self::PROXY_SETTINGS] as $key) {
             if (array_key_exists($key, $data)) {
                 $settings[$key] = $data[$key];
             }
@@ -399,7 +431,40 @@ class WebsiteManager
             $website->setRawAttributes($attributes);
             $website->save();
             $this->syncDomains($website, $previous['domains']);
+            $this->syncRoutes($website, $previous['routes'] ?? []);
         });
         $website->refresh();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function routesOf(Website $website): array
+    {
+        return $website->proxyLocations()->get()->map(fn ($r) => [
+            'path' => $r->path,
+            'match' => $r->match,
+            'target' => $r->target,
+            'upstream_id' => $r->upstream_id,
+            'websocket' => $r->websocket,
+            'strip_prefix' => $r->strip_prefix,
+        ])->all();
+    }
+
+    protected function syncRoutes(Website $website, array $routes): void
+    {
+        $website->proxyLocations()->delete();
+        foreach (array_values($routes) as $i => $route) {
+            $website->proxyLocations()->create([
+                'path' => $route['path'],
+                'match' => $route['match'] ?? 'prefix',
+                'target' => blank($route['upstream_id'] ?? null) ? ($route['target'] ?? null) : null,
+                'upstream_id' => $route['upstream_id'] ?? null,
+                'websocket' => (bool) ($route['websocket'] ?? false),
+                'strip_prefix' => (bool) ($route['strip_prefix'] ?? false),
+                'sort' => $i,
+            ]);
+        }
+        $website->unsetRelation('proxyLocations');
     }
 }

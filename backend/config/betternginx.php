@@ -45,15 +45,21 @@ return [
         'monitoring.interval_seconds' => 60,
         'backups.retention_count' => 14,
         'backups.schedule' => 'daily', // off | daily | weekly
-        'acme.directory' => 'https://acme-staging-v02.api.letsencrypt.org/directory',
+        // a key of acme_directories below
+        'acme.directory' => env('BN_ACME_DIRECTORY', 'letsencrypt'),
         'acme.email' => null,
         'nginx.stub_status_port' => 8089,
         'drift.interval_minutes' => 5,
         'ui.experience_mode' => 'standard',
     ],
 
-    'acme_directories' => [
+    'acme_directories' => array_filter([
         'letsencrypt' => 'https://acme-v02.api.letsencrypt.org/directory',
         'letsencrypt_staging' => 'https://acme-staging-v02.api.letsencrypt.org/directory',
-    ],
+        // another ACME CA, or pebble in development (https://pebble:14000/dir)
+        'custom' => env('BN_ACME_CUSTOM_DIRECTORY'),
+    ]),
+
+    // renew acme certificates this many days before they expire
+    'acme_renew_days' => (int) env('BN_ACME_RENEW_DAYS', 30),
 ];

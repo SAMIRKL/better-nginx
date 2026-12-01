@@ -19,7 +19,8 @@ class Setting extends Model
         if ($row) {
             return $row->value;
         }
-        return config('betternginx.defaults.' . $key, $default);
+        // the keys have dots in them ("acme.directory"), so no dot lookup into the config
+        return config('betternginx.defaults')[$key] ?? $default;
     }
 
     public static function put(string $key, mixed $value): void

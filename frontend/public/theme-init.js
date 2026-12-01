@@ -5,4 +5,4 @@ try {
   if (dark) document.documentElement.classList.add('dark')
   var l = localStorage.getItem('bn.locale')
   if (l === 'fa') { document.documentElement.lang = 'fa'; document.documentElement.dir = 'rtl' }
-} catch (e) {}
+} catch {}

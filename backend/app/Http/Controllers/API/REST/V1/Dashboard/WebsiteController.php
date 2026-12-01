@@ -53,7 +53,7 @@ class WebsiteController
      */
     public function show(Website $website): Response
     {
-        $website->load(['domains', 'certificate', 'phpVersion', 'phpPool', 'upstream', 'file', 'virtualHosts.file']);
+        $website->load(['domains', 'certificate', 'phpVersion', 'phpPool', 'upstream', 'file', 'virtualHosts.file', 'proxyLocations.upstream']);
         return APIResponse::ok(new APIWebsiteShowResource($website));
     }
 
