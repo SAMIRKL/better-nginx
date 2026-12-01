@@ -92,8 +92,8 @@ fi
 
 changelog=""
 if [[ -f "$root/CHANGELOG.md" ]]; then
-  # the section of this version: from "## <version>" to the next "## "
-  changelog="$(awk -v v="## $version" 'index($0, v) == 1 {on=1; next} /^## / && on {exit} on' "$root/CHANGELOG.md")"
+  # the section of this version: from "## <version>" (alone or followed by a space) to the next "## "
+  changelog="$(awk -v v="## $version" '!on && ($0 == v || index($0, v " ") == 1) {on=1; next} /^## / && on {exit} on' "$root/CHANGELOG.md")"
 fi
 built_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 python3 - "$stage/release.json" "$version" "$arch" "$built_at" "$commit" "$changelog" <<'PY'
