@@ -36,12 +36,12 @@ Test locations:
 - [x] Integration tests (sandbox) — `scripts/sandbox-test.sh`
 
 ## Phase 4 — Configuration engine
-- [ ] Template engine + config builder
-- [ ] Validation
-- [ ] Snapshots
-- [ ] Transactional deploy (agent)
-- [ ] Rollback
-- [ ] External change detection
+- [ ] Template engine + config builder — moved to Phase 5, built together with the website types
+- [x] Validation (own parser before nginx -t, ownership/path rules) — local
+- [x] Snapshots (before/after per file, per deployment) — local + sandbox
+- [x] Transactional deploy (agent) — sandbox, incl. bind() failure on reload and writes through symlinks
+- [x] Rollback (refuses when files changed since) — local + sandbox
+- [x] External change detection (drift check every 5 min + adopt / accept / overwrite) — local + sandbox; Configuration UI vitest only
 
 ## Phase 5 — Website management
 - [ ] Website CRUD, enable/disable, clone, delete

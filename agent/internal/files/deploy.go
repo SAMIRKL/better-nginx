@@ -127,6 +127,21 @@ func (d *Deployer) Deploy(ctx context.Context, p DeployParams) (DeployResult, er
 		if err != nil {
 			return res, ops.Errf("path_denied", "%v", err)
 		}
+		// writing through a symlink (sites-enabled/x -> ../sites-available/x) has to
+		// update the file it points to. renaming a temp file over the link would
+		// replace it with a copy and leave sites-available silently stale.
+		if c.Action == "write" {
+			if fi, err := os.Lstat(real); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+				dest, err := filepath.EvalSymlinks(real)
+				if err != nil {
+					return res, ops.Errf("path_denied", "broken symlink %s", c.Path)
+				}
+				if dest, err = d.Policy.Check(policy.Write, dest); err != nil {
+					return res, ops.Errf("path_denied", "%s points to %v", c.Path, err)
+				}
+				real = dest
+			}
+		}
 		if touched[real] {
 			return res, ops.Errf("invalid_params", "%s appears twice in one deployment", c.Path)
 		}

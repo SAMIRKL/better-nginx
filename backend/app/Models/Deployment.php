@@ -9,7 +9,7 @@ class Deployment extends Model
     protected $table = 'deployment_history';
 
     protected $fillable = [
-        'status', 'trigger', 'summary', 'subject_type', 'subject_id', 'test_only', 'reload', 'test_output', 'reload_output',
+        'status', 'target', 'php_binary', 'php_unit', 'trigger', 'summary', 'subject_type', 'subject_id', 'test_only', 'reload', 'test_output', 'reload_output',
         'restore_status', 'diagnostics', 'user_id', 'operation_id', 'started_at', 'finished_at',
     ];
 
@@ -28,6 +28,11 @@ class Deployment extends Model
     public function user() { return $this->belongsTo(User::class); }
 
     public function subject() { return $this->morphTo(); }
+
+    public function isFinished(): bool
+    {
+        return ! in_array($this->status, ['pending', 'running']);
+    }
 
     public function succeeded(): bool
     {

@@ -10,7 +10,7 @@ const appRoutes: RouteRecordRaw[] = [
   { path: 'websites', name: 'websites', component: unavailable, meta: { section: 'websites' } },
   { path: 'proxy', name: 'proxy', component: unavailable, meta: { section: 'proxy' } },
   { path: 'ssl', name: 'ssl', component: unavailable, meta: { section: 'ssl' } },
-  { path: 'config', name: 'config', component: () => import('@/pages/config/ConfigFilesPage.vue'), meta: { section: 'config' } },
+  { path: 'config', name: 'config', component: () => import('@/pages/config/ConfigPage.vue'), meta: { section: 'config' } },
   { path: 'logs', name: 'logs', component: unavailable, meta: { section: 'logs' } },
   { path: 'monitoring', name: 'monitoring', component: unavailable, meta: { section: 'monitoring' } },
   { path: 'security', name: 'security', component: unavailable, meta: { section: 'security' } },

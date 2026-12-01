@@ -280,26 +280,34 @@ class DiscoveryRunner
                     // wrote through a deployment are managed (see ConfigurationEngine)
                     $file->ownership = 'discovered';
                 }
+                // for files we own, sha256 + content are *our* version (what we last
+                // deployed/adopted). discovery must not replace them with whatever is on
+                // disk, otherwise an outside edit would quietly become the managed version.
+                $ours = in_array($file->ownership, ['managed', 'external']);
                 $file->fill([
                     'real_path' => $f['real_path'],
                     'is_symlink' => $f['is_symlink'],
-                    'role' => $this->roleFor($path, $info, $managedDir),
-                    'sha256' => $f['sha256'],
                     'size' => $f['size'],
                     'mtime' => $f['mtime'],
-                    'content' => $f['content'],
                     'parse_status' => $info['confidence'] ?? 'failed',
                     'parse_errors' => $info['parse_errors'] ?? [],
                     'is_enabled' => $f['loaded'],
                     'exists_on_disk' => true,
+                    'disk_sha256' => $f['sha256'],
                     'last_seen_at' => $now,
                 ]);
+                if (! $ours) {
+                    $file->fill([
+                        'role' => $this->roleFor($path, $info, $managedDir),
+                        'sha256' => $f['sha256'],
+                        'content' => $f['content'],
+                    ]);
+                }
                 // a managed file changed behind our back -> external, the drift checker
                 // does the same thing on its own schedule
-                if ($file->ownership === 'managed' && $file->getOriginal('sha256') && $file->getOriginal('sha256') !== $f['sha256']) {
+                if ($file->ownership === 'managed' && $file->sha256 && $file->sha256 !== $f['sha256']) {
                     $file->ownership = 'external';
                     $file->external_detected_at = $now;
-                    $file->disk_sha256 = $f['sha256'];
                 }
                 $file->save();
 
@@ -339,7 +347,10 @@ class DiscoveryRunner
             }
             // files we knew about that are gone now
             if ($install['found'] ?? false) {
+                // managed/external files are checked by the drift detector instead, discovery
+                // doesn't necessarily walk e.g. a disabled site
                 ConfigurationFile::whereNotIn('path', $seenPaths)->where('role', '!=', 'php_pool')
+                    ->whereNotIn('ownership', ['managed', 'external'])
                     ->update(['exists_on_disk' => false]);
             }
 

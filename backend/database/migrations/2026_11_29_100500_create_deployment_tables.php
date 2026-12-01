@@ -13,8 +13,11 @@ return new class extends Migration
     {
         Schema::create('deployment_history', function (Blueprint $table) {
             $table->id();
-            // pending | succeeded | failed_validation | failed_test | failed_reload | conflict | tested
+            // pending | running | succeeded | tested | failed_validation | failed_test | failed_reload | failed_write | conflict | failed
             $table->string('status')->default('pending')->index();
+            $table->string('target')->default('nginx'); // nginx | php
+            $table->string('php_binary')->nullable();
+            $table->string('php_unit')->nullable();
             $table->string('trigger')->default('system'); // website | pool | editor | rollback | adopt | security | system
             $table->string('summary')->nullable();
             $table->nullableMorphs('subject');

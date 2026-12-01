@@ -48,7 +48,8 @@ def sha(s):
 
 
 SITE = "/etc/nginx/better-nginx/sites/t.conf"
-HOOK = "/etc/nginx/conf.d/better-nginx.conf"
+# same name the panel uses (ManagedLayout::HOOK_NAME)
+HOOK = "/etc/nginx/conf.d/zz-better-nginx.conf"
 GOOD = 'server { listen 80; server_name t.test; return 200 "managed ok\\n"; }\n'
 
 

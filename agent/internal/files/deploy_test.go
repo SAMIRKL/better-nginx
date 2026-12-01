@@ -203,3 +203,55 @@ func TestDeployRenameAndSymlink(t *testing.T) {
 		t.Fatal("rename left the old path")
 	}
 }
+
+func TestDeployWritesThroughSymlink(t *testing.T) {
+	fn := &fakeNginx{testOK: func() bool { return true }, reloadOK: true}
+	d, root := newDeployer(t, fn)
+	avail := filepath.Join(root, "sites-available")
+	enabled := filepath.Join(root, "sites-enabled")
+	os.MkdirAll(avail, 0o755)
+	os.MkdirAll(enabled, 0o755)
+	os.WriteFile(filepath.Join(avail, "blog"), []byte("old"), 0o644)
+	link := filepath.Join(enabled, "blog")
+	os.Symlink("../sites-available/blog", link)
+
+	res, err := d.Deploy(context.Background(), DeployParams{Target: "nginx", Reload: true, Changes: []Change{
+		{Path: link, Action: "write", Content: "new", ExpectedSHA256: ptr(Sha256([]byte("old")))},
+	}})
+	if err != nil || res.Status != "succeeded" {
+		t.Fatalf("%v %+v", err, res)
+	}
+	if fi, _ := os.Lstat(link); fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatal("symlink was replaced by a regular file")
+	}
+	if read(t, filepath.Join(avail, "blog")) != "new" {
+		t.Fatal("link destination not updated")
+	}
+
+	// a failed test puts the destination back and keeps the link
+	fn.testOK = func() bool { return read(t, filepath.Join(avail, "blog")) != "broken" }
+	res, _ = d.Deploy(context.Background(), DeployParams{Target: "nginx", Reload: true, Changes: []Change{
+		{Path: link, Action: "write", Content: "broken"},
+	}})
+	if res.Status != "failed_test" || read(t, filepath.Join(avail, "blog")) != "new" {
+		t.Fatalf("not restored: %+v", res)
+	}
+	if fi, _ := os.Lstat(link); fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatal("symlink lost on restore")
+	}
+}
+
+func TestDeployRefusesSymlinkOutOfRoots(t *testing.T) {
+	fn := &fakeNginx{testOK: func() bool { return true }, reloadOK: true}
+	d, root := newDeployer(t, fn)
+	outside := filepath.Join(t.TempDir(), "secret.conf")
+	os.WriteFile(outside, []byte("x"), 0o644)
+	link := filepath.Join(root, "evil.conf")
+	os.Symlink(outside, link)
+	_, err := d.Deploy(context.Background(), DeployParams{Target: "nginx", Changes: []Change{
+		{Path: link, Action: "write", Content: "pwned"},
+	}})
+	if err == nil || read(t, outside) != "x" {
+		t.Fatalf("wrote through a symlink leaving the roots: %v", err)
+	}
+}

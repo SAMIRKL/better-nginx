@@ -73,3 +73,24 @@ either *accepts* the disk version (re-adopt, snapshot first) or *overwrites* it
   editor" and "save".
 - Panel-side `Cache::lock('deploy')` keeps two queued deploy jobs from interleaving their
   DB bookkeeping.
+
+## Implementation notes
+
+- Panel side: `app/Services/Config/` — `ChangeSet`, `DeploymentService` (prepare = stages 1–3,
+  execute = 4–9 via `DeployConfigJob`), `ManagedLayout` (integration point), `DriftDetector`,
+  `ConfigAdopter`, `LineDiff`. Status values: `succeeded`, `tested`, `failed_validation`,
+  `failed_test`, `failed_reload`, `failed_write`, `conflict`, `failed` (agent refused / down,
+  nothing written).
+- For managed and external files `configuration_files.sha256` + `content` are *our* version
+  (last deployed / adopted). Discovery and drift only update `disk_sha256`, so an outside edit
+  never silently becomes the managed version.
+- Overwriting an external file is a change flagged `overwrite`; the file stays `external` until
+  that deployment succeeds, and the outside version is kept as the snapshot's *before*.
+- Writes to a symlink (e.g. an adopted `sites-enabled/x`) update the link's destination; the
+  link stays a link. The destination must be inside the write roots too.
+- The hook is only added when no loaded file already includes the managed dir (otherwise nginx
+  would load every site twice).
+
+Tests: `tests/Unit/Config/LineDiffTest.php`, `tests/Feature/ConfigEngineTest.php` (fake disk with
+the agent's precondition rules), `agent/internal/files/deploy_test.go`, and a live run against
+the sandbox (adopt → outside edit → drift → diff → overwrite → rollback → conflicting rollback).

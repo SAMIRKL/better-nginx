@@ -8,6 +8,7 @@ use App\Http\Controllers\API\REST\V1\Dashboard\SystemController;
 use App\Http\Controllers\API\REST\V1\Dashboard\DiscoveryController;
 use App\Http\Controllers\API\REST\V1\Dashboard\OperationController;
 use App\Http\Controllers\API\REST\V1\Dashboard\ConfigurationFileController;
+use App\Http\Controllers\API\REST\V1\Dashboard\DeploymentController;
 
 Route::prefix('/v1')->group(function () {
 
@@ -37,6 +38,17 @@ Route::prefix('/v1')->group(function () {
 
         Route::get('/config/files', [ConfigurationFileController::class, 'index']);
         Route::get('/config/files/{configurationFile}', [ConfigurationFileController::class, 'show']);
+        Route::get('/config/files/{configurationFile}/diff', [ConfigurationFileController::class, 'diff']);
+        Route::get('/config/integration', [ConfigurationFileController::class, 'integration']);
+        Route::middleware('throttle:system-actions')->group(function () {
+            Route::post('/config/files/{configurationFile}/adopt', [ConfigurationFileController::class, 'adopt']);
+            Route::post('/config/files/{configurationFile}/accept', [ConfigurationFileController::class, 'accept']);
+            Route::post('/config/files/{configurationFile}/overwrite', [ConfigurationFileController::class, 'overwrite']);
+            Route::post('/config/drift', [ConfigurationFileController::class, 'drift']);
+            Route::post('/config/deployments/{deployment}/rollback', [DeploymentController::class, 'rollback']);
+        });
+        Route::get('/config/deployments', [DeploymentController::class, 'index']);
+        Route::get('/config/deployments/{deployment}', [DeploymentController::class, 'show']);
 
         Route::get('/nginx/status', [NginxController::class, 'status']);
         Route::post('/nginx/test', [NginxController::class, 'test'])->middleware('throttle:system-actions');

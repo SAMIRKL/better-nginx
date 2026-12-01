@@ -77,6 +77,15 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | POST | `/discovery/import` | `{all: true}` or `{servers: ["/path:line", ...]}` → `{imported:[{key, website_id, name}], skipped:[{key, reason}]}`. Never touches files |
 | GET | `/config/files` | paginated, filters `search`, `ownership`, `role`; no content |
 | GET | `/config/files/{id}` | content (read live through the agent), parse errors, analysis, `writable:false` for non managed |
+| GET | `/config/files/{id}/diff` | managed version vs disk now: `{identical, stats, hunks, disk_sha256, ...}` |
+| GET | `/config/integration` | `{managed_dir, conf_path, status: present\|needed\|manual\|unknown, hook_path, via, suggested_line?}` |
+| POST | `/config/files/{id}/adopt` | discovered → managed; snapshot only, the file is not written |
+| POST | `/config/files/{id}/accept` | external → managed keeping the disk version; nothing written |
+| POST | `/config/files/{id}/overwrite` | `{confirm: "<file name>"}`; 202 operation; puts the managed version back through the pipeline |
+| POST | `/config/drift` | run the drift check now → `{checked, changed[], missing[]}` |
+| GET | `/config/deployments` | paginated history, filters `status`, `trigger`, `path`, `include_tests` |
+| GET | `/config/deployments/{id}` | outputs, errors, restore status, per file diff hunks, `can_rollback` |
+| POST | `/config/deployments/{id}/rollback` | 202 operation, or 422 `{status: conflict\|failed_validation, errors}` with nothing written |
 | GET | `/nginx/status` | install + running state + stub_status if configured |
 | POST | `/nginx/test` | nginx -t; 422 with `details.output` when it fails |
 | POST | `/nginx/{start\|stop\|reload\|restart}` | runs nginx -t first (except stop); 422 `verify_failed` if the result isn't live (e.g. bind() failed on reload) |

@@ -2,7 +2,11 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// outside edits to managed files (docs/CONFIGURATION_ENGINE.md "External change detection")
+Schedule::command('config:detect-drift')->everyFiveMinutes()->withoutOverlapping();
