@@ -9,6 +9,7 @@ use App\Http\Controllers\API\REST\V1\Dashboard\DiscoveryController;
 use App\Http\Controllers\API\REST\V1\Dashboard\OperationController;
 use App\Http\Controllers\API\REST\V1\Dashboard\ConfigurationFileController;
 use App\Http\Controllers\API\REST\V1\Dashboard\DeploymentController;
+use App\Http\Controllers\API\REST\V1\Dashboard\WebsiteController;
 
 Route::prefix('/v1')->group(function () {
 
@@ -49,6 +50,22 @@ Route::prefix('/v1')->group(function () {
         });
         Route::get('/config/deployments', [DeploymentController::class, 'index']);
         Route::get('/config/deployments/{deployment}', [DeploymentController::class, 'show']);
+
+        Route::get('/websites', [WebsiteController::class, 'index']);
+        Route::get('/websites/templates', [WebsiteController::class, 'templates']);
+        Route::get('/websites/options', [WebsiteController::class, 'options']);
+        Route::post('/websites/conflicts', [WebsiteController::class, 'conflicts']);
+        Route::post('/websites/preview', [WebsiteController::class, 'preview']);
+        Route::get('/websites/{website}', [WebsiteController::class, 'show'])->whereNumber('website');
+        Route::post('/websites/{website}/preview', [WebsiteController::class, 'previewUpdate'])->whereNumber('website');
+        Route::middleware('throttle:system-actions')->group(function () {
+            Route::post('/websites', [WebsiteController::class, 'store']);
+            Route::put('/websites/{website}', [WebsiteController::class, 'update'])->whereNumber('website');
+            Route::delete('/websites/{website}', [WebsiteController::class, 'destroy'])->whereNumber('website');
+            Route::post('/websites/{website}/enable', [WebsiteController::class, 'enable'])->whereNumber('website');
+            Route::post('/websites/{website}/disable', [WebsiteController::class, 'disable'])->whereNumber('website');
+            Route::post('/websites/{website}/clone', [WebsiteController::class, 'clone'])->whereNumber('website');
+        });
 
         Route::get('/nginx/status', [NginxController::class, 'status']);
         Route::post('/nginx/test', [NginxController::class, 'test'])->middleware('throttle:system-actions');

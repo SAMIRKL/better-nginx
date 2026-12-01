@@ -36,7 +36,7 @@ Test locations:
 - [x] Integration tests (sandbox) — `scripts/sandbox-test.sh`
 
 ## Phase 4 — Configuration engine
-- [ ] Template engine + config builder — moved to Phase 5, built together with the website types
+- [x] Template engine + config builder — built in Phase 5
 - [x] Validation (own parser before nginx -t, ownership/path rules) — local
 - [x] Snapshots (before/after per file, per deployment) — local + sandbox
 - [x] Transactional deploy (agent) — sandbox, incl. bind() failure on reload and writes through symlinks
@@ -44,11 +44,12 @@ Test locations:
 - [x] External change detection (drift check every 5 min + adopt / accept / overwrite) — local + sandbox; Configuration UI vitest only
 
 ## Phase 5 — Website management
-- [ ] Website CRUD, enable/disable, clone, delete
-- [ ] Static / PHP / proxy / custom types
-- [ ] Templates (static, php, wordpress, laravel, node, nextjs, websocket, proxy, custom)
-- [ ] Import existing website (read-only) + adopt
-- [ ] Quick website wizard
+- [x] Website CRUD, enable/disable, clone, delete — local (fake disk) + sandbox over the HTTP API
+- [x] Static / PHP / proxy / custom types — sandbox: one site per template, nginx -t + curl
+- [x] Templates (static, php, wordpress, laravel, node, nextjs, websocket, proxy, custom)
+- [x] Import existing website (read-only) + adopt — import from Phase 2, shown read-only; files adopted from the Configuration page
+- [x] Quick website wizard — vitest only; not clicked through in a real browser yet
+- [ ] Re-generate a website with a newer template version (no template has a v2 yet)
 
 ## Phase 6 — SSL & reverse proxy
 - [ ] ACME HTTP-01 (agent, x/crypto/acme)

@@ -44,7 +44,7 @@ class DeploymentService
      * $mustMatch: path => sha256 the file must have right now ('' = must not exist).
      * Used by rollback so it doesn't undo later deployments by accident.
      */
-    public function prepare(ChangeSet $changes, string $trigger, string $summary, ?Model $subject = null, bool $testOnly = false, bool $reload = true, ?int $userId = null, array $mustMatch = []): Deployment
+    public function prepare(ChangeSet $changes, string $trigger, string $summary, ?Model $subject = null, bool $testOnly = false, bool $reload = true, ?int $userId = null, array $mustMatch = [], array $meta = []): Deployment
     {
         $deployment = Deployment::create([
             'status' => 'pending',
@@ -58,6 +58,8 @@ class DeploymentService
             'test_only' => $testOnly,
             'reload' => $reload,
             'user_id' => $userId ?? auth()->id(),
+            // what the caller wants to happen once it's live (e.g. website intent)
+            'diagnostics' => $meta ? ['meta' => $meta] : null,
         ]);
 
         if ($changes->isEmpty()) {
@@ -154,6 +156,7 @@ class DeploymentService
             }
 
             $deployment->update(['diagnostics' => [
+                ...($deployment->diagnostics ?? []),
                 'expected' => $expected,
                 'hooks' => collect($changes->changes)->where('hook', true)->pluck('path')->values()->all(),
             ]]);
@@ -423,6 +426,7 @@ class DeploymentService
         if ($hook) return 'hook';
         $managed = $this->layout->managedDir();
         return match (true) {
+            str_starts_with($path, $managed . '/sites/00-better-nginx-') => 'other',
             str_starts_with($path, $managed . '/sites/') => 'site',
             str_starts_with($path, $managed . '/upstreams/') => 'upstream',
             str_starts_with($path, $managed . '/snippets/') => 'snippet',

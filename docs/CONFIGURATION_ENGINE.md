@@ -5,21 +5,57 @@ server broken.
 
 ## Building config
 
-- Templates live in `templates/` and are plain nginx files with `{{ placeholders }}` and
-  simple `{{#if x}}...{{/if}}` / `{{#each x}}...{{/each}}` sections. Each template has a
-  header comment `# template: laravel@1` — name and version.
-- `TemplateRenderer` renders a template with values; it escapes values that end up inside
-  nginx tokens (rejects `;`, `{`, `}`, newlines in anything that isn't a raw "custom
-  directives" field).
-- `WebsiteConfigBuilder` picks the template by website type/preset and produces the full
-  file content for `<managed>/sites/<slug>.conf`.
-- The generated file starts with a banner:
+- Templates live in `templates/` (repo root). Each is the *body* of a server block — the
+  part that differs per app type — with a meta header:
   ```
-  # Managed by Better Nginx — changes made here will be detected as external edits.
-  # website: 12 template: laravel@1 generated: 2026-11-29T10:00:00Z
+  # template: laravel@1
+  # type: php
+  # label: Laravel
+  # description: ...
+  # fields: root, php        <- what the form must ask for (root / php / proxy)
+  # websocket: on            <- optional, template always upgrades connections
   ```
-- Template upgrades never touch existing sites. A website remembers `template_version`;
-  the UI offers "re-generate with laravel@2" and shows the diff first.
+  `TemplateRepository::sync()` loads them into `site_templates` (name + version).
+- `TemplateRenderer` syntax: `{{ var }}` (must be a single safe nginx token: no whitespace,
+  `;` `{` `}` quotes `#` `$` or backslash), `{{{ raw }}}` (custom directives, checked by our
+  parser and nginx -t instead), `{{#if x}}…{{else}}…{{/if}}`, `{{#each list}}…{{ this }}…{{/each}}`.
+  Block tags alone on a line leave no blank line behind.
+- `WebsiteConfigBuilder` wraps the body with what every site shares: `listen` (IPv6 optional,
+  http2 as `http2 on;` on nginx ≥ 1.25.1, otherwise the `listen … http2` flag), `server_name`,
+  TLS (cert + key paths from the certificate record, never key contents), logs
+  (`/var/log/nginx/<slug>.{access,error}.log`), `client_max_body_size`, custom directives, and
+  the ACME location (`^~ /.well-known/acme-challenge/` → agent's acme webroot). With a
+  certificate and "redirect to HTTPS", port 80 only answers ACME and redirects.
+- Custom websites are the admin's whole server block; we add only the banner.
+- Banner (no timestamp, so rebuilding an unchanged site gives an identical file and an empty diff):
+  ```
+  # Managed by Better Nginx. Changes made here are detected as outside edits.
+  # website: 12 (blog-example-com) template: laravel@1
+  ```
+- Shared http-level bits (`map $http_upgrade $connection_upgrade_bn`) live in
+  `<managed>/sites/00-better-nginx-common.conf`, written with the first site. It sits in
+  `sites/` because that glob is the one every integration mode includes.
+- A website remembers `template` + `template_version`. Re-generating an old site with a newer
+  template version (with diff first) is not built yet — no template has a v2 so far.
+
+### Website lifecycle
+
+`WebsiteManager` turns website actions into deployments (`trigger = website`, subject = the
+website, `diagnostics.meta.intent` = create/update/enable/disable/delete/clone).
+
+- create: record is saved as `pending`, the file deployed; success → `enabled`, failure →
+  `error` (with `settings.last_error`) so the admin sees what happened. Refused before writing
+  (our parser, path rules) → the record is removed and the API answers 422.
+- update: the previous attributes and domains are kept in the deployment meta; if nginx -t or
+  the reload fails the agent restores the old file and the record is put back too, so the panel
+  never describes config that isn't live.
+- enable/disable: rename `x.conf` ⇄ `x.conf.disabled`.
+- delete: removes the managed file. The document root is never touched. Imported (not managed)
+  websites only lose the panel record; a website whose first deploy never reached the disk is
+  removed without a deployment.
+- Domain conflicts block create/update/clone: a domain on another enabled/pending website, or
+  in a server block nginx actually loads (from the last discovery). Server blocks in files nginx
+  doesn't load are only a warning.
 
 ## The pipeline
 
@@ -91,6 +127,9 @@ either *accepts* the disk version (re-adopt, snapshot first) or *overwrites* it
 - The hook is only added when no loaded file already includes the managed dir (otherwise nginx
   would load every site twice).
 
-Tests: `tests/Unit/Config/LineDiffTest.php`, `tests/Feature/ConfigEngineTest.php` (fake disk with
+Tests: `tests/Unit/Config/LineDiffTest.php`, `tests/Unit/Config/TemplateRendererTest.php`,
+`tests/Feature/WebsiteTest.php`, `tests/Feature/ConfigEngineTest.php` (fake disk with
 the agent's precondition rules), `agent/internal/files/deploy_test.go`, and a live run against
-the sandbox (adopt → outside edit → drift → diff → overwrite → rollback → conflicting rollback).
+the sandbox (adopt → outside edit → drift → diff → overwrite → rollback → conflicting rollback;
+one site per template created and curled; website create → edit → broken edit rolled back →
+disable → enable → clone → delete over the HTTP API).

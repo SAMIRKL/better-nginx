@@ -77,6 +77,14 @@ class ConfigEngineTest extends TestCase
             'content' => "include /etc/nginx/better-nginx/sites/*.conf;\n"]);
         $this->assertSame(['status' => 'present', 'hook_path' => null, 'via' => 'other_file', 'include' => '/etc/nginx/conf.d/mine.conf'], $layout->integration());
 
+        // an old version of our hook gets rewritten, a foreign file with that name doesn't
+        ConfigurationFile::where('path', '/etc/nginx/conf.d/mine.conf')->delete();
+        $this->disk->put(self::HOOK_PATH, "# Managed by Better Nginx. old\ninclude /etc/nginx/better-nginx/sites/*.conf;\n");
+        $this->assertSame(['status' => 'needed', 'hook_path' => self::HOOK_PATH, 'via' => 'hook', 'stale' => true], $layout->integration());
+        $this->disk->put(self::HOOK_PATH, "include /somewhere/else/*.conf;\n");
+        $this->assertSame('manual', $layout->integration()['status']);
+        unset($this->disk->files[self::HOOK_PATH]);
+
         // admin already includes our dir by hand
         $this->disk->put('/etc/nginx/nginx.conf', "http {\n    include /etc/nginx/better-nginx/sites/*.conf;\n}\n");
         $this->assertSame('present', $layout->integration()['status']);

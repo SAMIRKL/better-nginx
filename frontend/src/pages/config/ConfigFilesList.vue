@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { FileCode2, Radar } from 'lucide-vue-next'
 import BnTable from '@/components/ui/BnTable.vue'
 import BnBadge from '@/components/ui/BnBadge.vue'
@@ -61,6 +62,16 @@ function open(id: number) {
   viewerId.value = id
   viewerOpen.value = true
 }
+
+// /config?file=12 (command palette, website pages) opens that file straight away
+const route = useRoute()
+watch(
+  () => route.query.file,
+  (f) => {
+    if (f && /^\d+$/.test(String(f))) open(Number(f))
+  },
+  { immediate: true },
+)
 
 defineExpose({ reload: run })
 </script>

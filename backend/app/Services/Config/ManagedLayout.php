@@ -141,6 +141,20 @@ class ManagedLayout
         $stat = $this->agent->call('file.stat', ['paths' => [$hookPath]]);
         $exists = (bool) ($stat[0]['exists'] ?? false);
 
+        if ($exists && ($stat[0]['sha256'] ?? null) !== hash('sha256', $this->hookContent())) {
+            // there is a hook, but not the current one (older version, or edited)
+            $current = $this->agent->call('file.read', ['path' => $hookPath])['content'] ?? '';
+            if (! str_contains($current, 'Managed by Better Nginx')) {
+                return [
+                    'status' => 'manual',
+                    'hook_path' => $hookPath,
+                    'reason' => "{$hookPath} exists and was not written by Better Nginx. Rename it, or include {$managed}/sites/*.conf yourself.",
+                    'suggested_line' => "include {$managed}/sites/*.conf;",
+                ];
+            }
+            return ['status' => 'needed', 'hook_path' => $hookPath, 'via' => 'hook', 'stale' => true];
+        }
+
         // some other loaded file (from discovery) may already include our dir. a second
         // include would load every site twice ("conflicting server name")
         if (! $exists) {

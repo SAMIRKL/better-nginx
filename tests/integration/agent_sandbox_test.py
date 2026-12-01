@@ -50,6 +50,13 @@ def sha(s):
 SITE = "/etc/nginx/better-nginx/sites/t.conf"
 # same name the panel uses (ManagedLayout::HOOK_NAME)
 HOOK = "/etc/nginx/conf.d/zz-better-nginx.conf"
+# byte for byte what ManagedLayout::hookContent() writes, so the panel sees it as its own
+HOOK_CONTENT = (
+    "# Managed by Better Nginx. Loads the upstreams and websites created in the panel.\n"
+    "# Removing this file turns all of them off; the panel offers to put it back.\n"
+    "include /etc/nginx/better-nginx/upstreams/*.conf;\n"
+    "include /etc/nginx/better-nginx/sites/*.conf;\n"
+)
 GOOD = 'server { listen 80; server_name t.test; return 200 "managed ok\\n"; }\n'
 
 
@@ -89,7 +96,7 @@ def test_deploy_pipeline():
     print("deploy pipeline")
     r = call("config.deploy", {"target": "nginx", "reload": True, "changes": [
         {"path": SITE, "action": "write", "content": GOOD, "expected_sha256": ""},
-        {"path": HOOK, "action": "write", "content": "include /etc/nginx/better-nginx/sites/*.conf;\n", "expected_sha256": ""},
+        {"path": HOOK, "action": "write", "content": HOOK_CONTENT, "expected_sha256": ""},
     ]})["data"]
     check("good deploy succeeded", r["status"] == "succeeded", r)
     check("site live", http("t.test") == (200, "managed ok\n"), http("t.test"))

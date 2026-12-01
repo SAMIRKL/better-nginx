@@ -7,7 +7,9 @@ const unavailable = () => import('@/pages/ModuleUnavailablePage.vue')
 // section = the nav key, used for breadcrumbs + document title
 const appRoutes: RouteRecordRaw[] = [
   { path: '', name: 'dashboard', component: () => import('@/pages/dashboard/DashboardPage.vue'), meta: { section: 'dashboard' } },
-  { path: 'websites', name: 'websites', component: unavailable, meta: { section: 'websites' } },
+  { path: 'websites', name: 'websites', component: () => import('@/pages/websites/WebsitesPage.vue'), meta: { section: 'websites' } },
+  { path: 'websites/new', name: 'websites.create', component: () => import('@/pages/websites/WebsiteCreatePage.vue'), meta: { section: 'websites' } },
+  { path: 'websites/:id(\\d+)', name: 'websites.show', component: () => import('@/pages/websites/WebsiteDetailPage.vue'), meta: { section: 'websites' } },
   { path: 'proxy', name: 'proxy', component: unavailable, meta: { section: 'proxy' } },
   { path: 'ssl', name: 'ssl', component: unavailable, meta: { section: 'ssl' } },
   { path: 'config', name: 'config', component: () => import('@/pages/config/ConfigPage.vue'), meta: { section: 'config' } },

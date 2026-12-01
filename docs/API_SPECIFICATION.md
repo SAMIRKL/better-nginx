@@ -86,6 +86,18 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | GET | `/config/deployments` | paginated history, filters `status`, `trigger`, `path`, `include_tests` |
 | GET | `/config/deployments/{id}` | outputs, errors, restore status, per file diff hunks, `can_rollback` |
 | POST | `/config/deployments/{id}/rollback` | 202 operation, or 422 `{status: conflict\|failed_validation, errors}` with nothing written |
+| GET | `/websites` | paginated, filters `search` (name/domain), `status`, `type`, `source`; 12 per page |
+| GET | `/websites/templates` | template list with `fields` and `websocket` |
+| GET | `/websites/options` | PHP versions + pools (`listener_ok`), usable certificates, upstreams, web root, capabilities, integration |
+| POST | `/websites/conflicts` | `{domains}` → `[{domain, blocking, website_id, website, file}]` |
+| POST | `/websites/preview` | the file a new website would get: `{path, content, stats, hunks, conflicts}`; nothing saved |
+| GET | `/websites/{id}` | detail with domains, pool, file, server blocks, last 10 deployments, `last_error` |
+| POST | `/websites/{id}/preview` | same as above for an existing website with changes, diff against the deployed file |
+| POST | `/websites` | 201 `{website, deployment_id, operation_id}`; 400 validation; 422 domain conflict (`errors.code = domain_conflict`) or refused before writing |
+| PUT | `/websites/{id}` | 202 operation; managed websites only (422 for imported) |
+| DELETE | `/websites/{id}` | 202; imported websites only lose the panel record (`operation_id: null`) |
+| POST | `/websites/{id}/{enable\|disable}` | 202 operation |
+| POST | `/websites/{id}/clone` | `{name, domains}` → 201; certificate is not copied |
 | GET | `/nginx/status` | install + running state + stub_status if configured |
 | POST | `/nginx/test` | nginx -t; 422 with `details.output` when it fails |
 | POST | `/nginx/{start\|stop\|reload\|restart}` | runs nginx -t first (except stop); 422 `verify_failed` if the result isn't live (e.g. bind() failed on reload) |
