@@ -114,6 +114,16 @@ deployed and rolled back like any other change.
   refused if they contain line breaks, backslashes, `$` or the quote character used.
 - Features are refused when `nginx -V` shows the module was compiled out.
 
+## Logs and monitoring
+
+- Log files are read by the agent only from `log_roots`, with the same path checks as
+  every other file operation (clean absolute path, parent resolved, no symlink out of the
+  roots). The panel sends a path and gets lines; it can't name a file outside the roots,
+  and log contents are never stored in the panel DB. Downloads are audited.
+- The stub_status page the panel can add listens on a loopback address only and also
+  denies every client but `127.0.0.1` / `::1`. The agent only fetches stub_status from
+  a loopback http URL set in the root-owned `agent.json`, never one sent by the panel.
+
 ## Audit
 
 - Agent: one JSON line per request in `/var/log/better-nginx/agent-audit.log`

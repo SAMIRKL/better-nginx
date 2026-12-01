@@ -12,7 +12,7 @@ defineProps<{ label: string; value: string | number | null; unit?: string; hint?
       <component :is="icon" v-if="icon" class="size-4" />
     </div>
     <div v-if="value !== null" class="mt-2 flex items-baseline gap-1">
-      <span class="text-2xl font-semibold text-slate-900 tabular-nums dark:text-slate-100">{{ value }}</span>
+      <span class="text-2xl font-semibold text-slate-900 tabular-nums dark:text-slate-100" dir="ltr">{{ value }}</span>
       <span v-if="unit" class="text-sm text-slate-500">{{ unit }}</span>
     </div>
     <div v-else class="mt-2 text-sm font-medium text-slate-400">{{ $t('common.unavailable') }}</div>

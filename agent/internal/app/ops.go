@@ -51,6 +51,8 @@ func (a *App) Register(r *ops.Registry) {
 			"acme_webroot":    a.Cfg.AcmeWebroot,
 			"data_dir":        a.Cfg.DataDir,
 			"package_install": a.Cfg.AllowPackageInstall,
+			// the panel sets up the status endpoint at exactly this address
+			"stub_status_url": a.Cfg.StubStatusURL,
 			"roots": map[string]any{
 				"read":  a.Policy.Roots(policy.Read),
 				"write": a.Policy.Roots(policy.Write),

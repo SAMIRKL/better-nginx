@@ -13,3 +13,5 @@ Schedule::command('config:detect-drift')->everyFiveMinutes()->withoutOverlapping
 Schedule::command('certificates:renew')->twiceDaily(3, 15)->withoutOverlapping();
 // does nothing unless a scheduled backup is due (Settings: backups.schedule / schedule_hour)
 Schedule::command('backups:scheduled')->everyTenMinutes()->withoutOverlapping();
+// one monitoring sample a minute; the retention is applied in the same run
+Schedule::command('metrics:collect')->everyMinute()->withoutOverlapping();

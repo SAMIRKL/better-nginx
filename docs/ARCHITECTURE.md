@@ -67,7 +67,7 @@ app/Services/Php/           PoolParser, PoolBuilder
 app/Services/Deployment/    ChangeSet, DeploymentService (pipeline driver)
 app/Services/Websites/      TemplateRenderer, WebsiteConfigBuilder, ManagedLayout
 app/Services/Ssl/           CertificateService (calls agent acme/import ops)
-app/Services/Monitoring/    MetricsCollector
+app/Services/Monitoring/    MetricsCollector, MetricSeries, StatusEndpoint
 app/Services/Backup/        BackupService
 app/Services/Audit/         Audit (tiny helper that writes audit_logs)
 app/Jobs/                   RunDiscoveryJob, DeployJob, IssueCertificateJob, CreateBackupJob, ...
@@ -125,8 +125,8 @@ websockets — polling one small row is cheap and works through any proxy.
 
 SQLite at `/var/lib/better-nginx/database.sqlite`, WAL mode, foreign keys on,
 `busy_timeout` 5s (queue worker + web + scheduler share the file). Monitoring samples go
-to `monitoring_metrics` and are pruned by `metrics:prune` based on
-`settings.monitoring.retention_days`.
+to `monitoring_metrics`, written and pruned by `metrics:collect` (every minute) based on
+`settings.monitoring.retention_days`. See MONITORING.md.
 
 ## 8. Frontend
 

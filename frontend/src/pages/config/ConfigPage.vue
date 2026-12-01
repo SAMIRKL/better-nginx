@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { ScanSearch, Info, AlertTriangle, FilePlus2 } from 'lucide-vue-next'
 import BnPageHeader from '@/components/ui/BnPageHeader.vue'
 import BnCard from '@/components/ui/BnCard.vue'
@@ -21,7 +22,8 @@ import type { Integration } from '@/types/discovery'
 const { t } = useI18n()
 const toast = useToastStore()
 const system = useSystemStore()
-const tab = ref('files')
+// ?tab=deployments from notifications and the dashboard
+const tab = ref(useRoute().query.tab === 'deployments' ? 'deployments' : 'files')
 const checking = ref(false)
 const filesList = ref<InstanceType<typeof ConfigFilesList> | null>(null)
 

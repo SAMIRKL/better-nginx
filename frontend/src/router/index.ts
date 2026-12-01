@@ -2,7 +2,6 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import AppLayout from '@/layouts/AppLayout.vue'
 
-const unavailable = () => import('@/pages/ModuleUnavailablePage.vue')
 
 // section = the nav key, used for breadcrumbs + document title
 const appRoutes: RouteRecordRaw[] = [
@@ -18,8 +17,9 @@ const appRoutes: RouteRecordRaw[] = [
   { path: 'ssl/:id(\\d+)', name: 'ssl.show', component: () => import('@/pages/ssl/SslDetailPage.vue'), meta: { section: 'ssl' } },
   { path: 'config', name: 'config', component: () => import('@/pages/config/ConfigPage.vue'), meta: { section: 'config' } },
   { path: 'config/files/:id(\\d+)/edit', name: 'config.edit', component: () => import('@/pages/config/ConfigEditorPage.vue'), meta: { section: 'config' } },
-  { path: 'logs', name: 'logs', component: unavailable, meta: { section: 'logs' } },
-  { path: 'monitoring', name: 'monitoring', component: unavailable, meta: { section: 'monitoring' } },
+  { path: 'logs', name: 'logs', component: () => import('@/pages/logs/LogsPage.vue'), meta: { section: 'logs' } },
+  { path: 'monitoring', name: 'monitoring', component: () => import('@/pages/monitoring/MonitoringPage.vue'), meta: { section: 'monitoring' } },
+  { path: 'notifications', name: 'notifications', component: () => import('@/pages/notifications/NotificationsPage.vue'), meta: { section: 'notifications' } },
   { path: 'security', name: 'security', component: () => import('@/pages/security/SecurityPage.vue'), meta: { section: 'security' } },
   { path: 'php', name: 'php', component: () => import('@/pages/php/PhpPage.vue'), meta: { section: 'php' } },
   { path: 'services', name: 'services', component: () => import('@/pages/services/ServicesPage.vue'), meta: { section: 'services' } },

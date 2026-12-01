@@ -147,5 +147,17 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | GET | `/nginx/status` | install + running state + stub_status if configured |
 | POST | `/nginx/test` | nginx -t; 422 with `details.output` when it fails |
 | POST | `/nginx/{start\|stop\|reload\|restart}` | runs nginx -t first (except stop); 422 `verify_failed` if the result isn't live (e.g. bind() failed on reload) |
+| GET | `/dashboard` | one call for the dashboard; blocks `nginx`, `system`, `php`, `services`, `errors` are each `{available: false, reason}` when the agent can't answer them; `websites`, `certificates`, `notifications` come from the DB; `rps` and network rates only from a sample of the last 5 minutes |
+| GET | `/monitoring/series?metrics[]=&range=` | up to 10 metrics, range `1h, 6h, 24h, 7d, 30d`; `{series: {metric: [{label, points: [[ms, value]]}]}, availability, retention_days}`; unknown metric names are a 400 |
+| GET | `/monitoring/status` | availability of each source, stub_status endpoint state, what isn't measured |
+| PUT | `/monitoring/settings` | `{retention_days}` 1 to 90 |
+| POST | `/monitoring/status-endpoint` | writes the loopback stub_status server block (see MONITORING.md); 422 when nginx already answers, the module is missing or the port is taken |
+| GET | `/logs` | files from the agent's log roots, each with `kind` (access, error, other), `website` when a site writes it, `live_path` for rotated copies; plus `roots` and the logrotate config |
+| GET | `/logs/read` | `path, mode (tail or follow), lines (max 2000), before, after, filter[text, ip, status, host, since, until]`; the agent refuses paths outside its log roots (422 `path_denied`) |
+| GET | `/logs/download?path=` | the file as it was when the download started; audited |
+| GET | `/notifications` | `?unread=1&level=&category=&page=`; `{notifications: paginated, unread, categories}` |
+| POST | `/notifications/read` | `{ids?}`; without ids marks all as read |
+| DELETE | `/notifications/read` | deletes the read ones |
+| DELETE | `/notifications/{id}` | |
 
 Agent errors map to `503` (`agent_unavailable`) or `422` (`details.code` = agent error code).

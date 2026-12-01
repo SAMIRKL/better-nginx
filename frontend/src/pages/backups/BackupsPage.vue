@@ -16,6 +16,7 @@ import BnSkeleton from '@/components/ui/BnSkeleton.vue'
 import BnErrorState from '@/components/ui/BnErrorState.vue'
 import BnEmptyState from '@/components/ui/BnEmptyState.vue'
 import { api, ApiError } from '@/services/api'
+import { downloadFile } from '@/lib/download'
 import { useAsync } from '@/composables/useAsync'
 import { useOperation } from '@/composables/useOperation'
 import { useToastStore } from '@/stores/toast'
@@ -91,17 +92,7 @@ async function verify(b: Backup) {
 async function download(b: Backup) {
   busy.value = `download-${b.id}`
   try {
-    const res = await fetch(`/api/v1/backups/${b.id}/download`, { credentials: 'same-origin', headers: { Accept: 'application/octet-stream' } })
-    if (!res.ok) {
-      const body = await res.json().catch(() => null)
-      throw new Error(body?.message ?? res.statusText)
-    }
-    const url = URL.createObjectURL(await res.blob())
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${b.archive_id}.bnbk`
-    a.click()
-    URL.revokeObjectURL(url)
+    await downloadFile(`/api/v1/backups/${b.id}/download`, `${b.archive_id}.bnbk`)
   } catch (e) {
     toast.error(t('backups.downloadFailed'), (e as Error).message)
   } finally {

@@ -71,12 +71,13 @@ Test locations:
 - [x] Backup manager: manual / scheduled / before deployment, integrity check, download, restore of nginx + PHP config (test first, typed confirmation, safety backup), retention, panel DB snapshot — local + sandbox (created, verified, downloaded and decrypted with `backup-decrypt`, restored a changed site file); the scheduler itself was only run in tests; certificate and panel DB restore are manual (docs/BACKUPS.md); UI vitest only
 
 ## Phase 8 — Monitoring & logs
-- [ ] System metrics + retention
-- [ ] Nginx stub_status metrics
-- [ ] PHP-FPM worker metrics
-- [ ] Log viewer (paginated, filters, live tail, download)
-- [ ] Dashboard charts
-- [ ] Notifications
+- [x] System metrics + retention (`metrics:collect` every minute; rates from two samples, no value across counter resets) — local + sandbox; run by hand, not by a long running scheduler
+- [x] Nginx stub_status metrics, and adding the loopback status page from the panel — sandbox (added on a free port, answered, refused the second time, removed)
+- [x] PHP-FPM worker metrics: process counts per pool only; active / idle needs `pm.status_path` (not done)
+- [x] Log viewer (tail, load older, filters, live follow by polling, download) — sandbox (policy refused /etc/passwd and `..`, download sha256 matched the file)
+- [x] Dashboard + charts (ECharts) — sandbox data, checked in headless Chrome (en / fa, light / dark); live follow only tested with vitest
+- [x] Notifications page; monitoring raises one notification per condition (agent down, nginx down, disk at 90%) — the conditions were only tested with a faked agent
+- Not built: response time metrics, email / webhook delivery of notifications, websockets (pages poll)
 
 ## Phase 9 — Installer & production
 - [ ] install.sh (18 stages, report)

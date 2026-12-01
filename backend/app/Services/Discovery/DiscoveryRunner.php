@@ -390,7 +390,7 @@ class DiscoveryRunner
             $caps = ($install['found'] ?? false) ? CapabilityRegistry::detect($install['build'] ?? [], $analysis['load_modules'] ?? []) : [];
             Setting::put('nginx.install', Arr::except($install, ['build.raw']) + ['running' => $status['running'] ?? false, 'init' => $status['init'] ?? null]);
             Setting::put('nginx.capabilities', $caps);
-            Setting::put('agent.info', Arr::only($agentInfo, ['version', 'init', 'systemd', 'managed_dir', 'acme_webroot', 'data_dir', 'roots', 'log_files', 'package_install']));
+            Setting::put('agent.info', Arr::only($agentInfo, ['version', 'init', 'systemd', 'managed_dir', 'acme_webroot', 'data_dir', 'roots', 'log_files', 'package_install', 'stub_status_url']));
 
             $servers = collect($analysis['servers'] ?? []);
             $files = collect($analysis['files'] ?? []);

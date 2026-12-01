@@ -17,6 +17,10 @@ use App\Http\Controllers\API\REST\V1\Dashboard\BackupController;
 use App\Http\Controllers\API\REST\V1\Dashboard\UpstreamController;
 use App\Http\Controllers\API\REST\V1\Dashboard\CertificateController;
 use App\Http\Controllers\API\REST\V1\Dashboard\DnsProviderController;
+use App\Http\Controllers\API\REST\V1\Dashboard\DashboardController;
+use App\Http\Controllers\API\REST\V1\Dashboard\MonitoringController;
+use App\Http\Controllers\API\REST\V1\Dashboard\LogController;
+use App\Http\Controllers\API\REST\V1\Dashboard\NotificationController;
 
 Route::prefix('/v1')->group(function () {
 
@@ -33,6 +37,22 @@ Route::prefix('/v1')->group(function () {
         Route::get('/system/ports', [SystemController::class, 'ports']);
 
         Route::get('/search', [SearchController::class, 'index']);
+
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+        Route::get('/monitoring/series', [MonitoringController::class, 'series']);
+        Route::get('/monitoring/status', [MonitoringController::class, 'status']);
+        Route::put('/monitoring/settings', [MonitoringController::class, 'updateSettings']);
+        Route::post('/monitoring/status-endpoint', [MonitoringController::class, 'enableStatusEndpoint'])->middleware('throttle:system-actions');
+
+        // read only, the live view polls these every few seconds
+        Route::get('/logs', [LogController::class, 'index']);
+        Route::get('/logs/read', [LogController::class, 'read']);
+        Route::get('/logs/download', [LogController::class, 'download']);
+
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::post('/notifications/read', [NotificationController::class, 'markRead']);
+        Route::delete('/notifications/read', [NotificationController::class, 'clearRead']);
+        Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->whereNumber('notification');
 
         Route::get('/operations', [OperationController::class, 'index']);
         Route::get('/operations/{operation}', [OperationController::class, 'show']);

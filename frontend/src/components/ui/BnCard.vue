@@ -1,5 +1,6 @@
 <script setup lang="ts">
-defineProps<{ title?: string; subtitle?: string; padded?: boolean }>()
+// padded defaults to true: vue turns a missing boolean prop into false, which used to strip the padding
+withDefaults(defineProps<{ title?: string; subtitle?: string; padded?: boolean }>(), { padded: true })
 </script>
 
 <template>
