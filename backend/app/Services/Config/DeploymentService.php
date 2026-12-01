@@ -176,6 +176,24 @@ class DeploymentService
         return $op->refresh();
     }
 
+    /**
+     * Optional full archive before a deployment (Settings → backups.before_deploy).
+     * Rollback doesn't depend on it, the snapshot of the changed files does that,
+     * so a failed backup is logged and the deployment goes on.
+     */
+    protected function backupBefore(Deployment $deployment, ?Operation $op): void
+    {
+        if ($deployment->test_only || ! \App\Models\Setting::get('backups.before_deploy')) {
+            return;
+        }
+        $component = $deployment->target === 'php' ? 'php' : 'nginx_managed';
+        $op?->line('Backing up the current configuration first', 15);
+        $backup = app(\App\Services\Backups\BackupService::class)->createNow([$component], 'pre_deploy', "Before deployment #{$deployment->id}");
+        if ($backup->status !== 'completed') {
+            $op?->line('The backup before this deployment failed (' . $backup->error . '), continuing', 20);
+        }
+    }
+
     public function execute(Deployment $deployment, ?Operation $op = null): Deployment
     {
         if ($deployment->status !== 'pending') {
@@ -186,6 +204,7 @@ class DeploymentService
         // flock for the files, this one is for our rows.
         return Cache::lock('bn-deploy', 300)->block(120, function () use ($deployment, $op) {
             $deployment->update(['status' => 'running', 'started_at' => now()]);
+            $this->backupBefore($deployment, $op);
             $op?->line($deployment->test_only ? 'Testing the new configuration' : 'Writing files, testing and reloading', 30);
 
             $snapshot = $deployment->snapshot()->with('files')->first();

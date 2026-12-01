@@ -68,7 +68,7 @@ Test locations:
 - [x] Config editor (Monaco with nginx/ini highlighting, check, real nginx -t / php-fpm -t, save through the pipeline, stale-save guard, history + restore, snippets) — local + sandbox (API); UI vitest only, not clicked in a real browser
 - [x] Security manager: IP allow/deny, basic auth, rate + connection limits, security headers + HSTS, TLS profile, hidden/sensitive file blocking, path rules, server_tokens, config audit — local tests for all; sandbox curl against real nginx for basic auth, IP/path rules, rate limit, file blocking, headers, server_tokens and the audit (connection limit, HSTS and the TLS profile were not exercised live: the sandbox site has no certificate); UI vitest only, not clicked in a browser. No WAF.
 - [x] Service manager (systemd units, php-fpm tested first, own units protected) — local with a faked agent only; **the sandbox has no systemd**, so start/stop never ran for real
-- [ ] Backup manager
+- [x] Backup manager: manual / scheduled / before deployment, integrity check, download, restore of nginx + PHP config (test first, typed confirmation, safety backup), retention, panel DB snapshot — local + sandbox (created, verified, downloaded and decrypted with `backup-decrypt`, restored a changed site file); the scheduler itself was only run in tests; certificate and panel DB restore are manual (docs/BACKUPS.md); UI vitest only
 
 ## Phase 8 — Monitoring & logs
 - [ ] System metrics + retention

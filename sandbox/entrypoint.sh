@@ -10,6 +10,10 @@ if [ ! -f /etc/better-nginx/backup.key ]; then
 fi
 chmod 0750 /run/better-nginx
 chgrp betternginx /run/better-nginx
+# the panel (host user, betternginx group here) drops its db snapshot for backups here
+mkdir -p /run/better-nginx/panel-export
+chgrp betternginx /run/better-nginx/panel-export
+chmod 2770 /run/better-nginx/panel-export
 
 php-fpm8.3 --daemonize
 nginx

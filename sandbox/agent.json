@@ -4,9 +4,12 @@
   "key_file": "/run/better-nginx/agent.key",
   "backup_key_file": "/etc/better-nginx/backup.key",
   "allowed_users": [],
-  "allowed_uids": [1000],
+  "allowed_uids": [
+    1000
+  ],
   "audit_log": "/var/log/better-nginx/agent-audit.log",
   "data_dir": "/var/lib/better-nginx",
+  "panel_export_dir": "/run/better-nginx/panel-export",
   "acme_webroot": "/var/lib/better-nginx-acme",
   "acme_ca_bundle": "/etc/better-nginx/acme-ca.pem",
   "init": "none"

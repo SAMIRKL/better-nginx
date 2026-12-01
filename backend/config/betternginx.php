@@ -43,8 +43,12 @@ return [
     'defaults' => [
         'monitoring.retention_days' => 7,
         'monitoring.interval_seconds' => 60,
+        // automatic backups (scheduled, before deployments, before restores) kept; manual ones stay until deleted
         'backups.retention_count' => 14,
         'backups.schedule' => 'daily', // off | daily | weekly
+        'backups.schedule_hour' => 3,
+        'backups.components' => ['nginx_managed', 'php', 'certs', 'panel'],
+        'backups.before_deploy' => false,
         // a key of acme_directories below
         'acme.directory' => env('BN_ACME_DIRECTORY', 'letsencrypt'),
         'acme.email' => null,
@@ -59,6 +63,9 @@ return [
         // another ACME CA, or pebble in development (https://pebble:14000/dir)
         'custom' => env('BN_ACME_CUSTOM_DIRECTORY'),
     ]),
+
+    // where the panel writes its sqlite snapshot for the agent to pick up (agent.json panel_export_dir)
+    'panel_export_dir' => env('BN_PANEL_EXPORT_DIR', '/var/lib/better-nginx/panel-export'),
 
     // renew acme certificates this many days before they expire
     'acme_renew_days' => (int) env('BN_ACME_RENEW_DAYS', 30),

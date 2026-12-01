@@ -3,8 +3,10 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -292,7 +294,9 @@ func (a *App) Register(r *ops.Registry) {
 	type backupCreate struct {
 		Components []string `json:"components"`
 		Note       string   `json:"note"`
-		// sqlite snapshot the panel made with VACUUM INTO, must live in <data_dir>/panel-export
+		// file name of the sqlite snapshot the panel made with VACUUM INTO inside the
+		// panel export dir. A bare name: the panel and the agent may see that dir
+		// under different paths (the dev sandbox does)
 		PanelSnapshot string `json:"panel_snapshot"`
 	}
 	r.Add("backup.create", 10*time.Minute, h(func(ctx context.Context, p backupCreate) (any, error) {
@@ -302,7 +306,9 @@ func (a *App) Register(r *ops.Registry) {
 		}
 		info, err := a.Backups.Create(ctx, srcs, p.Note)
 		if p.PanelSnapshot != "" {
-			os.Remove(p.PanelSnapshot)
+			if snap, perr := a.panelSnapshotPath(p.PanelSnapshot); perr == nil {
+				os.Remove(snap)
+			}
 		}
 		return info, err
 	}))
@@ -338,7 +344,7 @@ func (a *App) Register(r *ops.Registry) {
 
 func (a *App) backupSources(components []string, panelSnapshot string) ([]backup.Source, error) {
 	if len(components) == 0 {
-		components = []string{"nginx", "php", "certs"}
+		components = []string{"nginx_managed", "php", "certs"}
 	}
 	var out []backup.Source
 	for _, c := range components {
@@ -349,6 +355,13 @@ func (a *App) backupSources(components []string, panelSnapshot string) ([]backup
 				continue
 			}
 			out = append(out, backup.Source{Name: "nginx", Paths: []string{inst.ConfDir}})
+		case "nginx_managed":
+			// only what Better Nginx writes; the rest of the nginx config is opt in ("nginx")
+			inst := a.Nginx.Current()
+			if !inst.Found {
+				continue
+			}
+			out = append(out, backup.Source{Name: "nginx_managed", Paths: []string{filepath.Join(inst.ConfDir, a.Cfg.ManagedDirName)}})
 		case "php":
 			seen := map[string]bool{}
 			var paths []string
@@ -379,11 +392,11 @@ func (a *App) backupSources(components []string, panelSnapshot string) ([]backup
 			if panelSnapshot == "" {
 				continue
 			}
-			dir := filepath.Join(a.Cfg.DataDir, "panel-export")
-			if filepath.Dir(filepath.Clean(panelSnapshot)) != dir {
-				return nil, ops.Errf("invalid_params", "panel_snapshot must be inside %s", dir)
+			snap, err := a.panelSnapshotPath(panelSnapshot)
+			if err != nil {
+				return nil, err
 			}
-			out = append(out, backup.Source{Name: "panel", Paths: []string{filepath.Clean(panelSnapshot)}})
+			out = append(out, backup.Source{Name: "panel", Paths: []string{snap}})
 		default:
 			return nil, ops.Errf("invalid_params", "unknown backup component %q", c)
 		}
@@ -394,9 +407,38 @@ func (a *App) backupSources(components []string, panelSnapshot string) ([]backup
 	return out, nil
 }
 
+// panelSnapshotPath checks the panel's snapshot: a plain file directly in the
+// export dir that really is a sqlite database. The panel user can write into that
+// dir, so a symlink to some root-only file must not end up in an archive.
+func (a *App) panelSnapshotPath(name string) (string, error) {
+	if !panelSnapRe.MatchString(name) {
+		return "", ops.Errf("invalid_params", "panel_snapshot must be a file name like panel-x.sqlite")
+	}
+	path := filepath.Join(a.Cfg.PanelExport(), name)
+	st, err := os.Lstat(path)
+	if err != nil {
+		return "", ops.Errf("invalid_params", "panel snapshot not found: %v", err)
+	}
+	if !st.Mode().IsRegular() {
+		return "", ops.Errf("invalid_params", "panel snapshot is not a regular file")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return "", ops.Errf("invalid_params", "%v", err)
+	}
+	defer f.Close()
+	head := make([]byte, 16)
+	if _, err := io.ReadFull(f, head); err != nil || string(head) != "SQLite format 3\x00" {
+		return "", ops.Errf("invalid_params", "panel snapshot is not a sqlite database")
+	}
+	return path, nil
+}
+
+var panelSnapRe = regexp.MustCompile(`^panel-[A-Za-z0-9_-]{1,64}\.sqlite$`)
+
 type restoreParams struct {
 	ID        string `json:"id"`
-	Component string `json:"component"` // nginx | php
+	Component string `json:"component"` // nginx | nginx_managed | php
 	DryRun    bool   `json:"dry_run"`
 	PHPBinary string `json:"php_binary"`
 	PHPUnit   string `json:"php_unit"`
@@ -406,7 +448,7 @@ type restoreParams struct {
 // deployer so it gets the same test -> reload -> verify -> auto-restore treatment.
 // Files that exist now but not in the backup are left alone (we don't delete stuff).
 func (a *App) restore(ctx context.Context, p restoreParams) (any, error) {
-	if p.Component != "nginx" && p.Component != "php" {
+	if p.Component != "nginx" && p.Component != "nginx_managed" && p.Component != "php" {
 		return nil, ops.Errf("invalid_params", "only nginx or php config can be restored")
 	}
 	_, entries, err := a.Backups.Read(p.ID, map[string]bool{p.Component: true})

@@ -30,7 +30,10 @@ type Config struct {
 	AllowedUser []string `json:"allowed_users"`
 	AuditLog    string   `json:"audit_log"`
 	DataDir     string   `json:"data_dir"`
-	AcmeWebroot string   `json:"acme_webroot"`
+	// where the panel drops its sqlite snapshot for a backup (group writable by the
+	// panel user). Empty = <data_dir>/panel-export
+	PanelExportDir string `json:"panel_export_dir"`
+	AcmeWebroot    string `json:"acme_webroot"`
 	// extra CA bundle for the acme client, only used by the test suite (pebble)
 	AcmeCABundle string `json:"acme_ca_bundle"`
 
@@ -59,6 +62,13 @@ type Config struct {
 
 	// skip the root-owner check on the policy file; only for the dev sandbox
 	Insecure bool `json:"insecure_dev_mode"`
+}
+
+func (c Config) PanelExport() string {
+	if c.PanelExportDir != "" {
+		return c.PanelExportDir
+	}
+	return filepath.Join(c.DataDir, "panel-export")
 }
 
 func Defaults() Config {

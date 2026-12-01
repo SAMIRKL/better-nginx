@@ -11,3 +11,5 @@ Artisan::command('inspire', function () {
 // outside edits to managed files (docs/CONFIGURATION_ENGINE.md "External change detection")
 Schedule::command('config:detect-drift')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('certificates:renew')->twiceDaily(3, 15)->withoutOverlapping();
+// does nothing unless a scheduled backup is due (Settings: backups.schedule / schedule_hour)
+Schedule::command('backups:scheduled')->everyTenMinutes()->withoutOverlapping();

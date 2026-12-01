@@ -146,7 +146,11 @@ deployed and rolled back like any other change.
   kept as `.prev` so a refused reload can roll back.
 - Backups are encrypted by the agent with AES-256-GCM using `/etc/better-nginx/backup.key`
   (root only). The panel can download the encrypted archive but can't read private keys
-  inside it.
+  inside it, and its API returns file paths and hashes from the manifest, never contents.
+  The panel's own database snapshot is taken only from the export dir, only as a regular
+  file with the SQLite header (no symlinks), so the panel user can't get a root-only file
+  archived. Restore only takes nginx or PHP config, through the normal deployer, and a
+  real restore needs the archive id typed in. See BACKUPS.md.
 - `nginx -T` output can contain secrets (auth headers, upstream credentials). It's only
   transferred over the agent socket and stored in the SQLite DB which is `0640` and owned
   by `betternginx`. It's never logged.

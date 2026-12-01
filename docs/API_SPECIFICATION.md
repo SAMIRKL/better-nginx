@@ -108,6 +108,14 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | GET | `/security/audit` | `{checked_websites, counts, findings[{code, severity, params, fixable, website}], at}`; reads config text only |
 | GET | `/security/settings` | `{server_tokens_off, server_tokens_set_in}` |
 | PUT | `/security/settings` | `{server_tokens_off}`; deployed synchronously, setting reverted if nginx refuses it |
+| GET | `/backups` | `{backups: paginated rows, warning}`; synced with the agent's archive list first (archives without a row are imported, rows without an archive marked `missing`) |
+| GET | `/backups/{id}` | row + manifest `files[{component, path, size, sha256}]`; never contents |
+| POST | `/backups` | `{components[], note?}`; components from `nginx_managed, nginx, php, certs, panel`; 202 operation |
+| POST | `/backups/{id}/verify` | full decrypt in the agent; sets `integrity` (`passed`/`failed`) and `verified_at` |
+| POST | `/backups/{id}/restore` | `{component, dry_run, confirm}` (component: nginx_managed, nginx or php); `confirm` must equal the archive id unless dry run; 202 operation, `result: {changed, unchanged, drift}` |
+| GET | `/backups/{id}/download` | the encrypted `.bnbk` file, streamed from the agent |
+| DELETE | `/backups/{id}` | deletes the archive and the row |
+| GET/PUT | `/backups/settings` | `{schedule, schedule_hour, components[], retention_count, before_deploy}` (schedule: off, daily or weekly) (GET adds `available_components`, `restorable`, `panel_export_ready`) |
 | DELETE | `/websites/{id}` | 202; imported websites only lose the panel record (`operation_id: null`) |
 | POST | `/websites/{id}/{enable\|disable}` | 202 operation |
 | POST | `/websites/{id}/clone` | `{name, domains}` → 201; certificate is not copied |

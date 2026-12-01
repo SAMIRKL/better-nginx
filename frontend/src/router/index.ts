@@ -23,7 +23,7 @@ const appRoutes: RouteRecordRaw[] = [
   { path: 'security', name: 'security', component: () => import('@/pages/security/SecurityPage.vue'), meta: { section: 'security' } },
   { path: 'php', name: 'php', component: () => import('@/pages/php/PhpPage.vue'), meta: { section: 'php' } },
   { path: 'services', name: 'services', component: () => import('@/pages/services/ServicesPage.vue'), meta: { section: 'services' } },
-  { path: 'backups', name: 'backups', component: unavailable, meta: { section: 'backups' } },
+  { path: 'backups', name: 'backups', component: () => import('@/pages/backups/BackupsPage.vue'), meta: { section: 'backups' } },
   { path: 'discovery', name: 'discovery', component: () => import('@/pages/discovery/DiscoveryPage.vue'), meta: { section: 'discovery' } },
   { path: 'settings', name: 'settings', component: () => import('@/pages/settings/SettingsPage.vue'), meta: { section: 'settings' } },
 ]
