@@ -17,6 +17,9 @@ import (
 // Provider creates the _acme-challenge TXT record and returns a cleanup func.
 type Provider interface {
 	Present(ctx context.Context, domain, value string) (func(context.Context), error)
+	// Verify checks the credentials work, and that the zone of each domain
+	// is reachable with them. Nothing is changed at the provider.
+	Verify(ctx context.Context, domains []string) error
 }
 
 func NewProvider(p DNSParams) (Provider, error) {
@@ -91,6 +94,26 @@ func (c *cloudflare) zone(ctx context.Context, domain string) (string, error) {
 		}
 	}
 	return "", fmt.Errorf("no cloudflare zone found for %s", domain)
+}
+
+func (c *cloudflare) Verify(ctx context.Context, domains []string) error {
+	raw, err := c.call(ctx, "GET", "/user/tokens/verify", nil)
+	if err != nil {
+		return err
+	}
+	var tok struct {
+		Status string `json:"status"`
+	}
+	json.Unmarshal(raw, &tok)
+	if tok.Status != "" && tok.Status != "active" {
+		return fmt.Errorf("cloudflare: token is %s", tok.Status)
+	}
+	for _, d := range domains {
+		if _, err := c.zone(ctx, strings.TrimPrefix(d, "*.")); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (c *cloudflare) Present(ctx context.Context, domain, value string) (func(context.Context), error) {

@@ -170,8 +170,87 @@ def test_logs():
     check("follow returns only the new line", [("bn-marker-456" in l["text"]) for l in r["lines"]] == [True], r["lines"])
 
 
+PEBBLE = "https://pebble:14000/dir"
+ACME_SITE = "/etc/nginx/better-nginx/sites/acme-test.conf"
+
+
+def acme_site(tls=None):
+    conf = (
+        "server {\n    listen 80;\n    server_name acme1.bn.test;\n"
+        "    location ^~ /.well-known/acme-challenge/ {\n        root /var/lib/better-nginx-acme;\n        default_type text/plain;\n    }\n"
+        '    location / { return 200 "acme site\\n"; }\n}\n'
+    )
+    if tls:
+        conf += (
+            "server {\n    listen 443 ssl;\n    server_name acme1.bn.test;\n"
+            f"    ssl_certificate {tls['cert_path']};\n    ssl_certificate_key {tls['key_path']};\n"
+            '    return 200 "tls ok\\n";\n}\n'
+        )
+    return conf
+
+
+def served_serial(host):
+    out = sh(f"echo | openssl s_client -connect 127.0.0.1:443 -servername {host} 2>/dev/null | openssl x509 -noout -serial")
+    return out.strip().split("=")[-1].lower()
+
+
+def test_acme():
+    print("acme (pebble)")
+    if sh("curl -sf --cacert /etc/better-nginx/acme-ca.pem -o /dev/null -w ok https://pebble:14000/dir") != "ok":
+        print("  skip pebble is not running (scripts/acme-sandbox.sh up)")
+        return
+    # the precheck resolves through the container's resolver; pebble uses challtestsrv
+    sh("grep -q acme1.bn.test /etc/hosts || echo '127.0.0.1 acme1.bn.test nosite.bn.test' >> /etc/hosts")
+    cur = sh(f"sha256sum {ACME_SITE} 2>/dev/null | cut -d' ' -f1").strip()
+    r = call("config.deploy", {"target": "nginx", "reload": True, "changes": [
+        {"path": ACME_SITE, "action": "write", "content": acme_site(), "expected_sha256": cur or ""}]})
+    check("acme test site deployed", r.get("data", {}).get("status") == "succeeded", r)
+
+    r = call("acme.precheck", {"domains": ["acme1.bn.test", "nosite.bn.test"]})["data"]
+    by = {c["domain"]: c for c in r}
+    check("precheck reaches the challenge path of a site that has it", by["acme1.bn.test"]["http_reached"], by["acme1.bn.test"])
+    check("precheck fails where no site serves the challenge", not by["nosite.bn.test"]["http_reached"] and "404" in by["nosite.bn.test"]["http_error"], by["nosite.bn.test"])
+    check("precheck leaves no token behind", sh("ls /var/lib/better-nginx-acme/.well-known/acme-challenge/ | wc -l").strip() == "0")
+
+    r = call("acme.issue", {"name": "bn-wild", "domains": ["*.bn.test"], "directory_url": PEBBLE, "challenge": "http-01"})
+    check("wildcard over http-01 is refused", r.get("error", {}).get("code") == "invalid_params", r)
+
+    first = call("acme.issue", {"name": "acme1", "domains": ["acme1.bn.test"], "email": "admin@bn.test", "directory_url": PEBBLE, "challenge": "http-01"})
+    st = first.get("data", {}).get("stored", {})
+    check("certificate issued by pebble over http-01", "Pebble" in st.get("info", {}).get("issuer", "") and st["info"]["dns_names"] == ["acme1.bn.test"], first)
+    check("issue log has the validation steps", any("validated" in l for l in first.get("data", {}).get("log", [])), first.get("data", {}).get("log"))
+    check("issued key is 0600 and never in the response", sh(f"stat -c %a {st.get('key_path')}").strip() == "600" and "PRIVATE KEY" not in json.dumps(first))
+
+    r = call("config.deploy", {"target": "nginx", "reload": True, "changes": [
+        {"path": ACME_SITE, "action": "write", "content": acme_site(st), "expected_sha256": sha(acme_site())}]})
+    check("site with the issued cert deployed", r.get("data", {}).get("status") == "succeeded", r)
+    first_serial = st["info"]["serial"].replace(":", "").lower().lstrip("0")
+    check("nginx serves the issued certificate", served_serial("acme1.bn.test").lstrip("0") == first_serial, (served_serial("acme1.bn.test"), first_serial))
+
+    second = call("acme.issue", {"name": "acme1", "domains": ["acme1.bn.test"], "email": "admin@bn.test", "directory_url": PEBBLE, "challenge": "http-01"})
+    st2 = second.get("data", {}).get("stored", {})
+    check("renewal gives a new certificate", st2.get("info", {}).get("serial") not in (None, st["info"]["serial"]), second)
+    r = call("nginx.control", {"action": "reload"})
+    check("reload after renewal", r.get("ok"), r)
+    check("reload picks up the renewed certificate", served_serial("acme1.bn.test").lstrip("0") == st2["info"]["serial"].replace(":", "").lower().lstrip("0"))
+    back = call("cert.rollback", {"name": "acme1"}).get("data", {})
+    check("rollback puts the previous certificate back", back.get("info", {}).get("serial") == st["info"]["serial"], back)
+
+    # import: the key goes in, and never into the audit log
+    cert = sh("cat /etc/ssl/bn-test/shop.test.crt")
+    key = sh("cat /etc/ssl/bn-test/shop.test.key")
+    r = call("cert.import", {"name": "shop-imported", "certificate": cert, "private_key": key})
+    check("import stores the pair", r.get("data", {}).get("info", {}).get("common_name") == "shop.test", r)
+    check("no private key in the agent audit log", sh("grep -c 'PRIVATE KEY' /var/log/better-nginx/agent-audit.log").strip() == "0")
+    r = call("cert.import", {"name": "shop-bad", "certificate": cert, "private_key": sh("cat " + st["key_path"])})
+    check("import refuses a key that doesn't match", r.get("error", {}).get("code") == "key_mismatch", r)
+
+    # leave the sandbox as we found it
+    call("config.deploy", {"target": "nginx", "reload": True, "changes": [{"path": ACME_SITE, "action": "delete"}]})
+
+
 if __name__ == "__main__":
-    for t in [test_detection, test_policy, test_deploy_pipeline, test_control, test_backup_restore, test_logs]:
+    for t in [test_detection, test_policy, test_deploy_pipeline, test_control, test_backup_restore, test_logs, test_acme]:
         t()
     print()
     if FAILED:

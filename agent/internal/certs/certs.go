@@ -201,20 +201,36 @@ func Store(dataDir, name string, certPEM, keyPEM, chainPEM []byte) (Stored, erro
 		KeyPath:   filepath.Join(dir, "privkey.pem"),
 		ChainPath: filepath.Join(dir, "chain.pem"),
 	}
+	// write everything next to the live files first; only when all of it is on
+	// disk does the old pair move to *.prev and the new one take its place
+	staged := map[string][]byte{s.KeyPath: keyPEM, s.CertPath: full}
+	if len(chainPEM) > 0 {
+		staged[s.ChainPath] = chainPEM
+	}
+	for path, data := range staged {
+		mode := os.FileMode(0o644)
+		if path == s.KeyPath {
+			// nginx master reads it as root, workers don't need it
+			mode = 0o600
+		}
+		if err := files.WriteAtomic(path+".new", data, mode, 0, 0); err != nil {
+			for p := range staged {
+				os.Remove(p + ".new")
+			}
+			return Stored{}, err
+		}
+	}
 	for _, p := range []string{s.CertPath, s.KeyPath, s.ChainPath} {
+		os.Remove(p + ".prev")
 		if _, err := os.Stat(p); err == nil {
 			os.Rename(p, p+".prev")
 		}
 	}
-	// nginx master reads these as root, workers don't need them
-	if err := files.WriteAtomic(s.KeyPath, keyPEM, 0o600, 0, 0); err != nil {
-		return Stored{}, err
-	}
-	if err := files.WriteAtomic(s.CertPath, full, 0o644, 0, 0); err != nil {
-		return Stored{}, err
-	}
-	if len(chainPEM) > 0 {
-		files.WriteAtomic(s.ChainPath, chainPEM, 0o644, 0, 0)
+	for path := range staged {
+		if err := os.Rename(path+".new", path); err != nil {
+			Rollback(dataDir, name)
+			return Stored{}, err
+		}
 	}
 	info.ChainLength, info.Path = countCerts(full), s.CertPath
 	m := true
@@ -225,6 +241,40 @@ func Store(dataDir, name string, certPEM, keyPEM, chainPEM []byte) (Stored, erro
 
 func countCerts(b []byte) int {
 	return strings.Count(string(b), "-----BEGIN CERTIFICATE-----")
+}
+
+// Rollback puts the pair from before the last Store back, e.g. when nginx
+// refused a renewed certificate.
+func Rollback(dataDir, name string) (Stored, error) {
+	if !NameRe.MatchString(name) {
+		return Stored{}, ops.Errf("invalid_params", "bad certificate name")
+	}
+	dir := filepath.Join(dataDir, "certs", name)
+	s := Stored{Name: name, CertPath: filepath.Join(dir, "fullchain.pem"), KeyPath: filepath.Join(dir, "privkey.pem"), ChainPath: filepath.Join(dir, "chain.pem")}
+	if _, err := os.Stat(s.CertPath + ".prev"); err != nil {
+		return Stored{}, ops.Errf("not_found", "there is no previous certificate to go back to")
+	}
+	for _, p := range []string{s.CertPath, s.KeyPath, s.ChainPath} {
+		if _, err := os.Stat(p + ".prev"); err == nil {
+			if err := os.Rename(p+".prev", p); err != nil {
+				return Stored{}, err
+			}
+		} else if p == s.ChainPath {
+			// the previous one had no separate chain file
+			os.Remove(p)
+		}
+	}
+	b, err := os.ReadFile(s.CertPath)
+	if err != nil {
+		return Stored{}, err
+	}
+	info, _, err := Parse(b)
+	if err != nil {
+		return Stored{}, err
+	}
+	info.ChainLength, info.Path = countCerts(b), s.CertPath
+	s.Info = info
+	return s, nil
 }
 
 func Delete(dataDir, name string) error {

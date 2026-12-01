@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
@@ -60,6 +61,8 @@ func (l *Logger) Write(e Entry) {
 var sensitive = map[string]bool{
 	"content": true, "cert_pem": true, "key_pem": true, "chain_pem": true, "api_token": true,
 	"credentials": true, "password": true, "dns": true,
+	// cert.import uses these names
+	"private_key": true, "certificate": true, "chain": true,
 }
 
 // Sanitize turns params into something safe to log: sensitive strings become
@@ -90,6 +93,12 @@ func scrub(v any) any {
 			out[i] = scrub(val)
 		}
 		return out
+	case string:
+		// whatever the field is called, a key never goes into the log
+		if strings.Contains(t, "PRIVATE KEY") {
+			return fingerprint(t)
+		}
+		return v
 	default:
 		return v
 	}

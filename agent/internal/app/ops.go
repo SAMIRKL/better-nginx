@@ -250,6 +250,9 @@ func (a *App) Register(r *ops.Registry) {
 		}
 		return map[string]any{"deleted": p.Name}, nil
 	}))
+	r.Add("cert.rollback", 0, h(func(ctx context.Context, p nameParam) (any, error) {
+		return certs.Rollback(a.Cfg.DataDir, p.Name)
+	}))
 	type selfSignedParams struct {
 		Name    string   `json:"name"`
 		Domains []string `json:"domains"`
@@ -263,6 +266,20 @@ func (a *App) Register(r *ops.Registry) {
 	}
 	r.Add("acme.precheck", 90*time.Second, h(func(ctx context.Context, p domainsParam) (any, error) {
 		return a.Acme.Precheck(ctx, p.Domains)
+	}))
+	type dnsVerifyParams struct {
+		DNS     acme.DNSParams `json:"dns"`
+		Domains []string       `json:"domains"`
+	}
+	r.Add("dns.verify", 60*time.Second, h(func(ctx context.Context, p dnsVerifyParams) (any, error) {
+		provider, err := acme.NewProvider(p.DNS)
+		if err != nil {
+			return nil, err
+		}
+		if err := provider.Verify(ctx, p.Domains); err != nil {
+			return nil, ops.Errf("dns_failed", "%v", err)
+		}
+		return map[string]any{"ok": true}, nil
 	}))
 	r.Add("acme.issue", 10*time.Minute, h(func(ctx context.Context, p acme.IssueParams) (any, error) {
 		return a.Acme.Issue(ctx, p)

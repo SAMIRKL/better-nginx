@@ -8,5 +8,6 @@
   "audit_log": "/var/log/better-nginx/agent-audit.log",
   "data_dir": "/var/lib/better-nginx",
   "acme_webroot": "/var/lib/better-nginx-acme",
+  "acme_ca_bundle": "/etc/better-nginx/acme-ca.pem",
   "init": "none"
 }

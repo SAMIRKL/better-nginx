@@ -217,10 +217,14 @@ func (i *Issuer) Issue(ctx context.Context, p IssueParams) (IssueResult, error) 
 		logf("%s validated", domain)
 	}
 
-	order, err = client.WaitOrder(ctx, order.URI)
+	// only the new-order response carries the order URL (Location header);
+	// orders fetched later come back without it
+	orderURI := order.URI
+	order, err = client.WaitOrder(ctx, orderURI)
 	if err != nil {
 		return res, acmeErr("order did not become ready", err, res.Log)
 	}
+	order.URI = orderURI
 
 	key, keyPEM, err := newKey(p.KeyType)
 	if err != nil {
@@ -233,7 +237,7 @@ func (i *Issuer) Issue(ctx context.Context, p IssueParams) (IssueResult, error) 
 	if err != nil {
 		return res, err
 	}
-	der, _, err := client.CreateOrderCert(ctx, order.FinalizeURL, csr, true)
+	der, err := finalize(ctx, client, order, csr)
 	if err != nil {
 		return res, acmeErr("finalize failed", err, res.Log)
 	}
@@ -253,6 +257,26 @@ func (i *Issuer) Issue(ctx context.Context, p IssueParams) (IssueResult, error) 
 	logf("certificate stored, valid until %s", stored.Info.NotAfter.Format(time.RFC3339))
 	res.Stored = stored
 	return res, nil
+}
+
+// finalize sends the CSR and returns the chain. When the CA finalizes in the
+// background and leaves the Location header off the finalize response (pebble
+// does, async finalization in general may), x/crypto ends up polling an empty
+// URL; the order URL from AuthorizeOrder is the same resource, so poll that.
+func finalize(ctx context.Context, client *xacme.Client, order *xacme.Order, csr []byte) ([][]byte, error) {
+	der, _, err := client.CreateOrderCert(ctx, order.FinalizeURL, csr, true)
+	if err == nil {
+		return der, nil
+	}
+	if order.URI == "" {
+		return nil, err
+	}
+	o, werr := client.WaitOrder(ctx, order.URI)
+	if werr != nil || o.Status != xacme.StatusValid || o.CertURL == "" {
+		// the finalize itself failed (order still "ready"), report that
+		return nil, err
+	}
+	return client.FetchCert(ctx, o.CertURL, true)
 }
 
 func acmeErr(what string, err error, log []string) error {
