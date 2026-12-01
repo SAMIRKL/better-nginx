@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\REST\V1\Dashboard\AuthController;
 use App\Http\Controllers\API\REST\V1\Dashboard\NginxController;
+use App\Http\Controllers\API\REST\V1\Dashboard\PhpController;
+use App\Http\Controllers\API\REST\V1\Dashboard\ServiceController;
 use App\Http\Controllers\API\REST\V1\Dashboard\SearchController;
 use App\Http\Controllers\API\REST\V1\Dashboard\SystemController;
 use App\Http\Controllers\API\REST\V1\Dashboard\DiscoveryController;
@@ -74,6 +76,11 @@ Route::prefix('/v1')->group(function () {
         Route::get('/ssl/certificates/{certificate}', [CertificateController::class, 'show'])->whereNumber('certificate');
         Route::get('/ssl/options', [CertificateController::class, 'options']);
         Route::get('/ssl/dns-providers', [DnsProviderController::class, 'index']);
+        Route::get('/php', [PhpController::class, 'index']);
+        Route::get('/php/pools/{phpPool}', [PhpController::class, 'showPool'])->whereNumber('phpPool');
+        Route::get('/php/versions/{phpVersion}/pool-defaults', [PhpController::class, 'defaults'])->whereNumber('phpVersion');
+        Route::post('/php/versions/{phpVersion}/pools/preview', [PhpController::class, 'preview'])->whereNumber('phpVersion');
+        Route::post('/php/pools/{phpPool}/preview', [PhpController::class, 'previewUpdate'])->whereNumber('phpPool');
         Route::get('/proxy/upstreams', [UpstreamController::class, 'index']);
         Route::get('/proxy/upstreams/{upstream}', [UpstreamController::class, 'show'])->whereNumber('upstream');
         Route::post('/proxy/upstreams/preview', [UpstreamController::class, 'preview']);
@@ -88,11 +95,20 @@ Route::prefix('/v1')->group(function () {
             Route::delete('/ssl/certificates/{certificate}', [CertificateController::class, 'destroy'])->whereNumber('certificate');
             Route::post('/ssl/dns-providers', [DnsProviderController::class, 'store']);
             Route::delete('/ssl/dns-providers/{dnsProvider}', [DnsProviderController::class, 'destroy'])->whereNumber('dnsProvider');
+            Route::post('/php/versions/{phpVersion}/pools', [PhpController::class, 'store'])->whereNumber('phpVersion');
+            Route::put('/php/pools/{phpPool}', [PhpController::class, 'update'])->whereNumber('phpPool');
+            Route::delete('/php/pools/{phpPool}', [PhpController::class, 'destroy'])->whereNumber('phpPool');
+            Route::post('/php/versions/{phpVersion}/reload', [PhpController::class, 'reload'])->whereNumber('phpVersion');
+            Route::post('/php/refresh', [PhpController::class, 'refresh']);
             Route::post('/proxy/upstreams', [UpstreamController::class, 'store']);
             Route::put('/proxy/upstreams/{upstream}', [UpstreamController::class, 'update'])->whereNumber('upstream');
             Route::delete('/proxy/upstreams/{upstream}', [UpstreamController::class, 'destroy'])->whereNumber('upstream');
         });
 
+        Route::get('/services', [ServiceController::class, 'index']);
+        Route::post('/services/{unit}/{action}', [ServiceController::class, 'control'])
+            ->where('unit', '[A-Za-z0-9@._-]+')
+            ->middleware('throttle:system-actions');
         Route::get('/nginx/status', [NginxController::class, 'status']);
         Route::post('/nginx/test', [NginxController::class, 'test'])->middleware('throttle:system-actions');
         Route::post('/nginx/{action}', [NginxController::class, 'control'])

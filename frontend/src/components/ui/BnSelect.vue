@@ -7,7 +7,8 @@ export interface SelectOption {
   disabled?: boolean
 }
 
-defineProps<{ label?: string; options: SelectOption[]; error?: string; help?: string; disabled?: boolean; placeholder?: string }>()
+// ariaLabel is for selects without a visible label, it goes on the <select> itself
+defineProps<{ label?: string; ariaLabel?: string; options: SelectOption[]; error?: string; help?: string; disabled?: boolean; placeholder?: string }>()
 const model = defineModel<string | number | null>()
 const id = useId()
 </script>
@@ -19,8 +20,9 @@ const id = useId()
       :id="id"
       v-model="model"
       :disabled="disabled"
-      class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 disabled:opacity-60 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-300 dark:focus:ring-slate-300"
-      :class="error ? 'border-red-500' : 'border-slate-300 dark:border-slate-700'"
+      :aria-label="ariaLabel"
+      class="w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900 disabled:opacity-60 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-slate-300 dark:focus:ring-slate-300"
+      :class="[error ? 'border-red-500' : 'border-slate-300 dark:border-slate-700', label ? 'mt-1' : '']"
     >
       <option v-if="placeholder" :value="null" disabled>{{ placeholder }}</option>
       <option v-for="opt in options" :key="String(opt.value)" :value="opt.value" :disabled="opt.disabled">{{ opt.label }}</option>

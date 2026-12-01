@@ -40,11 +40,14 @@ Executables the agent may run (resolved to absolute paths at startup, never via 
 
 - the detected nginx binary (`-V`, `-t`, `-T`, `-s reload`, `-c`)
 - detected `php-fpm*` binaries (`-v`, `-t`, `-tt`, `-m`, `-i`) and `php*` CLI binaries (`-v`, `-m`, `--ini`)
-- `systemctl` (`show`, `list-unit-files`, `is-active`, `reload`, `restart`, `start`, `stop`)
+- `systemctl` (`show`, `list-unit-files`, `list-units`, `is-active`, `reload`, `restart`, `start`, `stop`)
   — only for units matching `service_patterns` (default `nginx`, `openresty`, `angie`,
-  `php*-fpm`, `php-fpm*`)
-- `apt-get install --no-upgrade -y` with package names matching
-  `^php[0-9]\.[0-9]-[a-z0-9-]+$` (PHP install workflow; explicit admin action only)
+  `php*-fpm`, `php-fpm*`, `php*-php-fpm`, `better-nginx-*`). `service.control` refuses nginx
+  units (they go through `nginx.control`, which tests first); the panel additionally refuses
+  stopping its own units and runs `php-fpm -t` before starting / reloading php-fpm.
+
+No package manager is run. A PHP install workflow (spec 8.5) is **not built**: the agent has
+no `apt-get` / `dnf` operation.
 
 ## Path policy
 
@@ -52,6 +55,11 @@ Executables the agent may run (resolved to absolute paths at startup, never via 
 
 - `read_roots` – where `file.read` / `file.list` may look (nginx conf dir, php conf dirs)
 - `write_roots` – where `config.deploy` may write (nginx conf dir, php-fpm pool dirs)
+  A `config.deploy` with target `php-fpm` may only write / rename `*.conf` (or
+  `*.conf.disabled`) files directly inside the pool dirs of the binary it tests, and only
+  reload that binary's own unit; an nginx deploy may not touch pool dirs at all. `php.ini`
+  and the rest of `/etc/php` stay read-only. The panel only writes pools named `bn-*.conf`
+  and refuses names that already exist on disk.
 - `log_roots` – where `logs.read` may read (default `/var/log/nginx` + dirs from `nginx -V`)
 
 Every path goes through the same check: must be absolute, `filepath.Clean`ed, no NUL,

@@ -113,6 +113,16 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | GET | `/proxy/upstreams/{id}` | one upstream with servers, `used_by`, file |
 | POST | `/proxy/upstreams/preview` | the generated file, nothing saved |
 | POST / PUT / DELETE | `/proxy/upstreams[/{id}]` | 201/202 with `operation_id`; discovered upstreams are read only (422); delete refused while used |
+| GET | `/services` | `{init, available, units[{unit, kind, active_state, sub_state, main_pid, php_version, websites, actions, note}]}`; `available: false` without systemd |
+| POST | `/services/{unit}/{start\|stop\|restart\|reload}` | 422 for nginx units (use `/nginx/*`), for Better Nginx's own units (only queue / scheduler restart) and when `php-fpm -t` fails (`errors.code = config_test_failed`) |
+| GET | `/php` | present versions with pools (`managed`, `listener_ok`, websites) |
+| GET | `/php/pools/{id}` | pool + file content + last 15 deployments |
+| GET | `/php/versions/{id}/pool-defaults?name=` | defaults for a new pool (socket dir and owner copied from the existing pools) |
+| POST | `/php/versions/{id}/pools/preview`, `/php/pools/{id}/preview` | generated file (+ diff for an existing pool) |
+| POST | `/php/versions/{id}/pools` | 201 + operation; refuses an existing pool name, an existing file, a socket / port another pool uses |
+| PUT / DELETE | `/php/pools/{id}` | managed pools only; delete refused while websites use it; a failed `php-fpm -t` restores file and record |
+| POST | `/php/versions/{id}/reload` | `php-fpm -t`, then systemd reload or USR2 to the master when there is no systemd |
+| POST | `/php/refresh` | re-detects PHP without a full discovery run |
 | GET | `/nginx/status` | install + running state + stub_status if configured |
 | POST | `/nginx/test` | nginx -t; 422 with `details.output` when it fails |
 | POST | `/nginx/{start\|stop\|reload\|restart}` | runs nginx -t first (except stop); 422 `verify_failed` if the result isn't live (e.g. bind() failed on reload) |

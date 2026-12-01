@@ -63,10 +63,11 @@ Test locations:
 - [ ] Active health checks (open source nginx has none; only shown when the build reports them)
 
 ## Phase 7 — Advanced management
-- [ ] PHP manager (pools CRUD, service control)
+- [x] PHP manager: pools create / edit / delete (bn-*.conf, php-fpm -t, reload, restore on failure), reload, re-detect — local + sandbox (php-fpm 8.3, reload by USR2, no systemd)
+- [ ] PHP install workflow (spec 8.5) — not built, the agent runs no package manager
 - [ ] Config editor (Monaco, diff, validate, apply, history)
 - [ ] Security manager
-- [ ] Service manager
+- [x] Service manager (systemd units, php-fpm tested first, own units protected) — local with a faked agent only; **the sandbox has no systemd**, so start/stop never ran for real
 - [ ] Backup manager
 
 ## Phase 8 — Monitoring & logs

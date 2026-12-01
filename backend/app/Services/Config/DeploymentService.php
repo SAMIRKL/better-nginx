@@ -208,7 +208,8 @@ class DeploymentService
             }
 
             $params = [
-                'target' => $deployment->target,
+                // the agent calls it php-fpm, the deployments table says php
+                'target' => $deployment->target === 'php' ? 'php-fpm' : $deployment->target,
                 'changes' => $changes,
                 'test_only' => $deployment->test_only,
                 'reload' => $deployment->reload,
@@ -319,7 +320,9 @@ class DeploymentService
 
         $row = $rows[$path] ?? null;
         $overwrite = $c['overwrite'] && $row && $row->ownership === 'external';
-        $allowed = $overwrite || $c['hook'] || $this->layout->isManagedPath($path) || ($row && $row->isManaged());
+        // pool files live outside the nginx tree; ours are bn-*.conf in a known pool dir
+        $managedPath = $target === 'php' ? self::isPoolPath($path) : $this->layout->isManagedPath($path);
+        $allowed = $overwrite || $c['hook'] || $managedPath || ($row && $row->isManaged());
         if (! $allowed) {
             if ($row && $row->ownership === 'external') {
                 $errors[] = "{$path} was changed outside Better Nginx. Review and accept or overwrite it first.";
@@ -333,7 +336,8 @@ class DeploymentService
         }
 
         if ($c['action'] === 'rename') {
-            if (! $c['rename_to'] || ! $this->layout->isManagedPath($c['rename_to'])) {
+            $inside = $target === 'php' ? self::isPoolPath($c['rename_to'] ?? '') : $this->layout->isManagedPath($c['rename_to'] ?? '');
+            if (! $c['rename_to'] || ! $inside) {
                 $errors[] = "{$path}: can only be renamed inside the managed directory";
             }
         }
@@ -353,6 +357,18 @@ class DeploymentService
             }
         }
         return $errors;
+    }
+
+    /**
+     * A Better Nginx pool file: bn-<name>.conf(.disabled) directly inside a
+     * pool directory that PHP detection reported.
+     */
+    public static function isPoolPath(string $path): bool
+    {
+        if (str_contains($path, '/../') || ! preg_match('#^(/.+)/bn-[a-z0-9][a-z0-9_-]{0,62}\.conf(\.disabled)?$#', $path, $m)) {
+            return false;
+        }
+        return \App\Models\PhpVersion::where('present', true)->get()->contains(fn ($v) => in_array($m[1], $v->pool_dirs ?? [], true));
     }
 
     /**
@@ -414,7 +430,7 @@ class DeploymentService
                 'last_seen_at' => now(),
                 'mtime' => now(),
             ]);
-            if (! $row->adopted_at && ! $this->layout->isManagedPath($path) && ! in_array($path, $hooks)) {
+            if (! $row->adopted_at && ! $this->layout->isManagedPath($path) && ! self::isPoolPath($path) && ! in_array($path, $hooks)) {
                 $row->adopted_at = now();
             }
             $row->save();
@@ -424,6 +440,7 @@ class DeploymentService
     protected function roleFor(string $path, bool $hook): string
     {
         if ($hook) return 'hook';
+        if (self::isPoolPath($path)) return 'php_pool';
         $managed = $this->layout->managedDir();
         return match (true) {
             str_starts_with($path, $managed . '/sites/00-better-nginx-') => 'other',
@@ -436,6 +453,9 @@ class DeploymentService
 
     protected function loadedByGlob(string $path): bool
     {
+        if (self::isPoolPath($path)) {
+            return str_ends_with($path, '.conf');
+        }
         // sites/*.conf is what the hook includes, "x.conf.disabled" is how we turn a site off
         if ($this->layout->isManagedPath($path)) {
             return str_ends_with($path, '.conf') && ! str_starts_with($path, $this->layout->managedDir() . '/snippets/');

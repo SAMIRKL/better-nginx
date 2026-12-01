@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\PanelSecurityHeaders;
+use App\Services\ActionRefused;
 use App\Services\Agent\AgentException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -51,6 +52,12 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         // agent problems are expected (agent stopped, op refused...) so show them properly
+        $exceptions->render(function (ActionRefused $e, Request $request) {
+            if ($request->is('api/*')) {
+                return bn_error_response(422, [], $e->getMessage());
+            }
+        });
+
         $exceptions->render(function (AgentException $e, Request $request) {
             if ($request->is('api/*')) {
                 $status = $e->errorCode === 'agent_unavailable' ? 503 : 422;

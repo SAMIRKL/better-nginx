@@ -462,6 +462,15 @@ class DiscoveryRunner
         return $info['role'] ?? 'other';
     }
 
+    /**
+     * Re-reads PHP from the agent after a pool change, without a full discovery run.
+     */
+    public function refreshPhp(): array
+    {
+        $php = $this->agent->call('php.detect', [], 180);
+        return $this->persistPhp($php, now());
+    }
+
     protected function persistPhp(array $php, $now): array
     {
         $seen = [];

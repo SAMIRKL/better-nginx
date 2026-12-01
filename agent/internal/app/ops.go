@@ -201,6 +201,9 @@ func (a *App) Register(r *ops.Registry) {
 		return map[string]any{"entries": entries, "truncated": truncated}, nil
 	}))
 	r.Add("config.deploy", 180*time.Second, h(func(ctx context.Context, p files.DeployParams) (any, error) {
+		if err := guardDeploy(p, a.PHP.Last().FPM); err != nil {
+			return nil, err
+		}
 		return a.Deployer.Deploy(ctx, p)
 	}))
 

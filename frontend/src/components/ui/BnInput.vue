@@ -12,6 +12,8 @@ const props = withDefaults(
     disabled?: boolean
     required?: boolean
     autocomplete?: string
+    // for inputs without a visible label (rows of a list); lands on the <input>, not the wrapper
+    ariaLabel?: string
     // paths/domains/ports should stay LTR in the persian ui
     ltr?: boolean
   }>(),
@@ -35,6 +37,7 @@ const id = useId()
         :disabled="disabled"
         :required="required"
         :autocomplete="autocomplete"
+        :aria-label="ariaLabel"
         :aria-invalid="!!error || undefined"
         :aria-describedby="error || help ? id + '-desc' : undefined"
         :dir="props.ltr || props.mono ? 'ltr' : undefined"
