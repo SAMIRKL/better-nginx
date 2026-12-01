@@ -8,6 +8,7 @@ use App\Http\Requests\API\REST\V1\Dashboard\ConfigurationFile\APIDashboardConfig
 use App\Http\Requests\API\REST\V1\Dashboard\ConfigurationFile\APIDashboardConfigurationSnippetStoreRequest;
 use App\Models\Deployment;
 use App\Services\Config\ConfigEditor;
+use App\Services\Security\SiteSecurity;
 use App\Models\ConfigurationFile;
 use App\Services\Agent\AgentClient;
 use App\Services\Config\ConfigAdopter;
@@ -66,7 +67,7 @@ class ConfigurationFileController
             'exists_on_disk' => (bool) ($disk['exists'] ?? false),
             'identical' => $diskContent !== null && $ours !== null && hash('sha256', $diskContent) === hash('sha256', $ours),
             'stats' => LineDiff::stats($ours, $diskContent),
-            'hunks' => LineDiff::hunks($ours, $diskContent),
+            'hunks' => LineDiff::hunks(SiteSecurity::redact($ours, $configurationFile->path), SiteSecurity::redact($diskContent, $configurationFile->path)),
         ]);
     }
 
@@ -152,9 +153,9 @@ class ConfigurationFileController
         $v = $editor->version($configurationFile, $version);
         return APIResponse::ok([
             'id' => $v->id,
-            'content' => $v->after_content,
+            'content' => SiteSecurity::redact($v->after_content, $configurationFile->path),
             'stats' => LineDiff::stats($configurationFile->content, $v->after_content),
-            'hunks' => LineDiff::hunks($configurationFile->content, $v->after_content),
+            'hunks' => LineDiff::hunks(SiteSecurity::redact($configurationFile->content, $configurationFile->path), SiteSecurity::redact($v->after_content, $configurationFile->path)),
         ]);
     }
 

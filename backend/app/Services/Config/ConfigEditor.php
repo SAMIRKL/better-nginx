@@ -30,6 +30,9 @@ class ConfigEditor
      */
     public function blockedReason(ConfigurationFile $file): ?string
     {
+        if (\App\Services\Security\SiteSecurity::isAuthPath($file->path)) {
+            return 'Basic authentication users are managed on the website\'s Security tab.';
+        }
         if ($file->ownership === 'discovered') {
             return 'Adopt this file first. Until then the panel only reads it.';
         }

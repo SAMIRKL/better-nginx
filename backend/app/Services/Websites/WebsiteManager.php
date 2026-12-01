@@ -15,6 +15,7 @@ use App\Services\Config\DeploymentService;
 use App\Services\Config\LineDiff;
 use App\Services\Config\ManagedLayout;
 use App\Services\Config\TemplateException;
+use App\Services\Security\SiteSecurity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -113,6 +114,33 @@ class WebsiteManager
         }
     }
 
+    /**
+     * Security tab. Stored in settings.security and deployed like any other update,
+     * so a rejected config puts the old settings back.
+     */
+    public function updateSecurity(Website $website, array $security): array
+    {
+        $this->assertManaged($website);
+        if ($website->type === 'custom') {
+            throw new WebsiteException('A custom website is written by hand. Put its security directives in its server block.');
+        }
+        $previous = [
+            'attributes' => $website->getAttributes(),
+            'domains' => $website->domains->pluck('name')->all(),
+            'routes' => $this->routesOf($website),
+        ];
+        $settings = $website->settings ?? [];
+        $settings['security'] = $security;
+        $website->settings = $settings;
+        $website->save();
+        try {
+            return $this->deploy($website, 'update', 'Security settings of ' . $website->primary_domain, $previous);
+        } catch (WebsiteException $e) {
+            $this->restorePrevious($website, $previous);
+            throw $e;
+        }
+    }
+
     public function setEnabled(Website $website, bool $enabled): array
     {
         $this->assertManaged($website);
@@ -141,6 +169,12 @@ class WebsiteManager
             return ['website' => $website, 'deployment' => null, 'operation' => null];
         }
         $changes = (new ChangeSet())->delete($this->sitePath($website));
+        // its htpasswd and its zones in the common file go with it
+        $auth = ConfigurationFile::where('path', SiteSecurity::authFilePath($website))->first();
+        if ($auth && $auth->exists_on_disk && $auth->isManaged()) {
+            $changes->delete($auth->path);
+        }
+        $this->ensureCommon($changes, null, $website->id);
         return $this->dispatch($website, $changes, 'delete', 'Delete website ' . $website->primary_domain);
     }
 
@@ -305,6 +339,7 @@ class WebsiteManager
             throw new WebsiteException($e->getMessage(), 0, $e);
         }
         $this->ensureCommon($changes, $website);
+        $this->ensureAuthFile($changes, $website);
         $integration = $this->layout->integration();
         if (! $this->layout->ensureHook($changes, $integration)) {
             throw new WebsiteException($integration['reason'] ?? 'Nginx has no include where managed websites can be plugged in.');
@@ -335,16 +370,54 @@ class WebsiteManager
         return ['website' => $website, 'deployment' => $deployment->refresh(), 'operation' => $op];
     }
 
-    protected function ensureCommon(ChangeSet $changes, ?Website $website = null): void
+    /**
+     * The common file depends on every managed website (cache zone, security
+     * zones and maps), so it's rebuilt from all of them. $website is the one being
+     * deployed, with its new settings; $without the one being deleted.
+     */
+    protected function ensureCommon(ChangeSet $changes, ?Website $website = null, ?int $without = null): void
     {
+        $sites = Website::where('source', 'managed')->whereNotIn('status', ['error'])->get()
+            ->reject(fn (Website $w) => $w->id === $without || ($website && $w->id === $website->id));
+        if ($website) {
+            $sites->push($website);
+        }
         // the cache zone stays while any managed website uses it
-        $cache = Website::where('source', 'managed')->whereNotIn('status', ['error'])->get()
-            ->contains(fn (Website $w) => (bool) $w->setting('proxy_cache'))
-            || ($website && $website->setting('proxy_cache'));
-        $content = WebsiteConfigBuilder::commonContent($cache);
+        $cache = $sites->contains(fn (Website $w) => (bool) $w->setting('proxy_cache'));
+        try {
+            $security = SiteSecurity::httpDirectives($sites->filter(fn (Website $w) => $w->type !== 'custom'));
+        } catch (TemplateException $e) {
+            throw new WebsiteException($e->getMessage(), 0, $e);
+        }
+        $content = WebsiteConfigBuilder::commonContent($cache, $security);
         $row = ConfigurationFile::where('path', $this->commonPath())->first();
         if (! $row || $row->sha256 !== hash('sha256', $content) || $row->ownership !== 'managed') {
             $changes->write($this->commonPath(), $content);
+        }
+    }
+
+    /**
+     * For server wide switches (security settings) that only change the common file.
+     */
+    public function rebuildCommon(ChangeSet $changes): void
+    {
+        $this->ensureCommon($changes);
+    }
+
+    /**
+     * <managed>/auth/<slug>.htpasswd while basic auth is on, gone when it's off.
+     */
+    protected function ensureAuthFile(ChangeSet $changes, Website $website): void
+    {
+        $path = SiteSecurity::authFilePath($website);
+        $content = $website->type === 'custom' ? null : SiteSecurity::htpasswd($website);
+        $row = ConfigurationFile::where('path', $path)->first();
+        if ($content !== null) {
+            if (! $row || ! $row->exists_on_disk || $row->sha256 !== hash('sha256', $content) || $row->ownership !== 'managed') {
+                $changes->write($path, $content);
+            }
+        } elseif ($row && $row->exists_on_disk && $row->isManaged()) {
+            $changes->delete($path);
         }
     }
 

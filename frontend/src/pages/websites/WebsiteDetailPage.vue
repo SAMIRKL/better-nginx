@@ -19,6 +19,7 @@ import DiffView from '@/components/config/DiffView.vue'
 import ConfigFileViewer from '@/components/config/ConfigFileViewer.vue'
 import DeploymentDetail from '@/components/config/DeploymentDetail.vue'
 import WebsiteForm from '@/components/websites/WebsiteForm.vue'
+import WebsiteSecurity from '@/components/websites/WebsiteSecurity.vue'
 import { deploymentTone } from '@/components/config/deploymentTone'
 import { websiteTone } from './websiteTone'
 import { api, ApiError } from '@/services/api'
@@ -44,10 +45,12 @@ const options = useAsync(() => api.get<WebsiteOptions>('/websites/options'))
 watch(id, () => site.run())
 
 const w = computed(() => site.data.value)
-const tab = ref('overview')
+// ?tab=security comes from the security audit's "fix" links
+const tab = ref(typeof route.query.tab === 'string' ? route.query.tab : 'overview')
 const tabs = computed(() => [
   { key: 'overview', label: t('websites.tabs.overview') },
   ...(w.value?.managed ? [{ key: 'settings', label: t('websites.tabs.settings') }] : []),
+  ...(w.value?.managed && w.value.type !== 'custom' ? [{ key: 'security', label: t('websites.tabs.security') }] : []),
   { key: 'deployments', label: t('websites.tabs.deployments'), count: w.value?.deployments.length },
 ])
 
@@ -342,6 +345,8 @@ function openDeployment(depId: number) {
           <p v-if="dirty && !preview" class="mt-2 text-end text-xs text-slate-500">{{ $t('websites.previewFirst') }}</p>
         </template>
       </BnCard>
+
+      <WebsiteSecurity v-else-if="tab === 'security'" :website-id="w.id" :disabled="agentDown" @changed="site.run" />
 
       <!-- deployments -->
       <BnCard v-else-if="tab === 'deployments'" :padded="false">

@@ -20,7 +20,7 @@ const appRoutes: RouteRecordRaw[] = [
   { path: 'config/files/:id(\\d+)/edit', name: 'config.edit', component: () => import('@/pages/config/ConfigEditorPage.vue'), meta: { section: 'config' } },
   { path: 'logs', name: 'logs', component: unavailable, meta: { section: 'logs' } },
   { path: 'monitoring', name: 'monitoring', component: unavailable, meta: { section: 'monitoring' } },
-  { path: 'security', name: 'security', component: unavailable, meta: { section: 'security' } },
+  { path: 'security', name: 'security', component: () => import('@/pages/security/SecurityPage.vue'), meta: { section: 'security' } },
   { path: 'php', name: 'php', component: () => import('@/pages/php/PhpPage.vue'), meta: { section: 'php' } },
   { path: 'services', name: 'services', component: () => import('@/pages/services/ServicesPage.vue'), meta: { section: 'services' } },
   { path: 'backups', name: 'backups', component: unavailable, meta: { section: 'backups' } },

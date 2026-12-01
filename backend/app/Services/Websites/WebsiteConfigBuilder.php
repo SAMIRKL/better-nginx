@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Models\Website;
 use App\Services\Config\TemplateException;
 use App\Services\Config\TemplateRenderer;
+use App\Services\Security\SiteSecurity;
 
 /**
  * Website row -> the full content of <managed>/sites/<slug>.conf
@@ -35,6 +36,7 @@ class WebsiteConfigBuilder
 
         $vars = $this->vars($website, $template->content);
         $body = $this->renderer->render(TemplateRenderer::body($template->content), $vars);
+        $vars['template_body'] = $body;
         $ssl = $vars['ssl'];
         $names = implode(' ', array_map(fn ($d) => TemplateRenderer::token($d, 'domain'), $vars['domains']));
 
@@ -45,7 +47,7 @@ class WebsiteConfigBuilder
             $out .= "server {\n";
             $out .= $this->listen(false, $website);
             $out .= "    server_name {$names};\n";
-            $out .= $this->acme();
+            $out .= $this->acme($website);
             if ($ssl) {
                 $out .= "\n    location / {\n        return 301 https://\$host\$request_uri;\n    }\n";
                 $out .= "}\n\n";
@@ -67,7 +69,7 @@ class WebsiteConfigBuilder
         $out .= "    server_name {$names};\n";
         $out .= $this->tls($website, $vars);
         if (! $website->https_redirect) {
-            $out .= $this->acme();
+            $out .= $this->acme($website);
         }
         $out .= $this->common($website, $vars);
         $out .= $this->indent($body);
@@ -118,7 +120,7 @@ class WebsiteConfigBuilder
      * Shared http level bits every managed site may rely on (see WebsiteManager::commonPath).
      * The cache zone is only added once a website uses the proxy cache.
      */
-    public static function commonContent(bool $cache = false): string
+    public static function commonContent(bool $cache = false, string $security = ''): string
     {
         $out = "# Managed by Better Nginx. Shared definitions for the managed websites.\n"
             . "# own name, so it never clashes with a \$connection_upgrade map you already have\n"
@@ -131,7 +133,7 @@ class WebsiteConfigBuilder
             $out .= "\n# proxy cache for websites that turn it on\n"
                 . "proxy_cache_path {$dir} levels=1:2 keys_zone=bn_cache:10m max_size=1g inactive=60m use_temp_path=off;\n";
         }
-        return $out;
+        return $out . $security;
     }
 
     /**
@@ -248,14 +250,16 @@ class WebsiteConfigBuilder
 
     protected function tls(Website $website, array $vars): string
     {
+        // "modern" = TLS 1.3 only (Mozilla's modern profile); old clients can't connect
+        $protocols = SiteSecurity::of($website)['tls_profile'] === 'modern' ? 'TLSv1.3' : 'TLSv1.2 TLSv1.3';
         return "\n    ssl_certificate " . TemplateRenderer::token($vars['cert_path'], 'certificate path') . ";\n"
             . '    ssl_certificate_key ' . TemplateRenderer::token($vars['key_path'], 'key path') . ";\n"
-            . "    ssl_protocols TLSv1.2 TLSv1.3;\n"
+            . "    ssl_protocols {$protocols};\n"
             . "    ssl_session_cache shared:bn_ssl:10m;\n"
             . "    ssl_session_timeout 1d;\n";
     }
 
-    protected function acme(): string
+    protected function acme(Website $website): string
     {
         // http-01 challenges are answered from the agent's webroot, even before
         // the site has a certificate. "^~" so no regex location of the site wins.
@@ -264,7 +268,9 @@ class WebsiteConfigBuilder
             return '';
         }
         $webroot = TemplateRenderer::token($webroot, 'acme webroot');
-        return "\n    location ^~ /.well-known/acme-challenge/ {\n        root {$webroot};\n        default_type text/plain;\n    }\n";
+        // ip rules and basic auth of the site must not lock out the CA
+        $open = SiteSecurity::restricts($website) ? "        allow all;\n        auth_basic off;\n" : '';
+        return "\n    location ^~ /.well-known/acme-challenge/ {\n        root {$webroot};\n        default_type text/plain;\n{$open}    }\n";
     }
 
     protected function common(Website $website, array $vars): string
@@ -276,6 +282,7 @@ class WebsiteConfigBuilder
         if ($size = $website->setting('client_max_body_size')) {
             $out .= '    client_max_body_size ' . TemplateRenderer::token($size, 'client_max_body_size') . ";\n";
         }
+        $out .= SiteSecurity::serverDirectives($website, $vars['ssl'], $vars['template_body'] ?? '');
         return $out . "\n";
     }
 

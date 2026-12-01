@@ -103,6 +103,11 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | POST | `/websites/{id}/preview` | same as above for an existing website with changes, diff against the deployed file |
 | POST | `/websites` | 201 `{website, deployment_id, operation_id}`; 400 validation; 422 domain conflict (`errors.code = domain_conflict`) or refused before writing |
 | PUT | `/websites/{id}` | 202 operation; managed websites only (422 for imported) |
+| GET | `/websites/{id}/security` | `{settings, editable, ssl, auth_file, capabilities}`; basic auth users come back as names only |
+| PUT | `/websites/{id}/security` | full settings object (ip rules, basic auth, rate/conn limits, headers, HSTS, TLS profile, hidden/sensitive file blocking, path rules); a user without `password` keeps the stored hash; 202 operation; refused for custom websites and for modules the build lacks |
+| GET | `/security/audit` | `{checked_websites, counts, findings[{code, severity, params, fixable, website}], at}`; reads config text only |
+| GET | `/security/settings` | `{server_tokens_off, server_tokens_set_in}` |
+| PUT | `/security/settings` | `{server_tokens_off}`; deployed synchronously, setting reverted if nginx refuses it |
 | DELETE | `/websites/{id}` | 202; imported websites only lose the panel record (`operation_id: null`) |
 | POST | `/websites/{id}/{enable\|disable}` | 202 operation |
 | POST | `/websites/{id}/clone` | `{name, domains}` → 201; certificate is not copied |

@@ -348,7 +348,7 @@ class DeploymentService
                 $errors[] = "{$path}: file is larger than 1 MB";
             } elseif (str_contains($content, "\0")) {
                 $errors[] = "{$path}: contains a NUL byte";
-            } elseif ($target === 'nginx') {
+            } elseif ($target === 'nginx' && ! \App\Services\Security\SiteSecurity::isAuthPath($path)) {
                 // our own parser first, so a typo never even reaches nginx -t
                 $doc = (new Parser())->parse($content, $path);
                 foreach ($doc->errors as $e) {
@@ -447,6 +447,7 @@ class DeploymentService
             str_starts_with($path, $managed . '/sites/') => 'site',
             str_starts_with($path, $managed . '/upstreams/') => 'upstream',
             str_starts_with($path, $managed . '/snippets/') => 'snippet',
+            str_starts_with($path, $managed . '/auth/') => 'auth',
             default => 'other',
         };
     }

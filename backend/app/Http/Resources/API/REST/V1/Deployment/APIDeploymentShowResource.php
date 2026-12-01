@@ -3,6 +3,7 @@
 namespace App\Http\Resources\API\REST\V1\Deployment;
 
 use App\Services\Config\LineDiff;
+use App\Services\Security\SiteSecurity;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -42,7 +43,8 @@ class APIDeploymentShowResource extends JsonResource
                 'existed_before' => $f->existed_before,
                 'exists_after' => $f->exists_after,
                 'stats' => LineDiff::stats($f->before_content, $f->exists_after ? $f->after_content : null),
-                'hunks' => LineDiff::hunks($f->before_content, $f->exists_after ? $f->after_content : null),
+                // htpasswd hashes are shown as "(hash hidden)"
+                'hunks' => LineDiff::hunks(SiteSecurity::redact($f->before_content, $f->path), $f->exists_after ? SiteSecurity::redact($f->after_content, $f->path) : null),
             ]) : [],
         ];
     }

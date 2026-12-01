@@ -66,7 +66,7 @@ Test locations:
 - [x] PHP manager: pools create / edit / delete (bn-*.conf, php-fpm -t, reload, restore on failure), reload, re-detect — local + sandbox (php-fpm 8.3, reload by USR2, no systemd)
 - [ ] PHP install workflow (spec 8.5) — not built, the agent runs no package manager
 - [x] Config editor (Monaco with nginx/ini highlighting, check, real nginx -t / php-fpm -t, save through the pipeline, stale-save guard, history + restore, snippets) — local + sandbox (API); UI vitest only, not clicked in a real browser
-- [ ] Security manager
+- [x] Security manager: IP allow/deny, basic auth, rate + connection limits, security headers + HSTS, TLS profile, hidden/sensitive file blocking, path rules, server_tokens, config audit — local tests for all; sandbox curl against real nginx for basic auth, IP/path rules, rate limit, file blocking, headers, server_tokens and the audit (connection limit, HSTS and the TLS profile were not exercised live: the sandbox site has no certificate); UI vitest only, not clicked in a browser. No WAF.
 - [x] Service manager (systemd units, php-fpm tested first, own units protected) — local with a faked agent only; **the sandbox has no systemd**, so start/stop never ran for real
 - [ ] Backup manager
 

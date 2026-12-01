@@ -17,7 +17,7 @@ class APIConfigurationFileShowResource extends JsonResource
         $latest = $this->discoveries()->latest('id')->first();
         return [
             ...new APIConfigurationFileIndexResource($this->resource)->toArray($request),
-            'content' => $this->content,
+            'content' => \App\Services\Security\SiteSecurity::redact($this->content, $this->path),
             'sha256' => $this->sha256,
             // what the editor may do with it
             'edit_blocked' => app(\App\Services\Config\ConfigEditor::class)->blockedReason($this->resource),

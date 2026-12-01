@@ -93,6 +93,27 @@ pipeline with `test_only` and always restores. Files outside the Better Nginx fo
 warning and a confirmation before they are written in place. Snippets can only be created
 and deleted inside `<managed>/snippets/`.
 
+## Website security settings
+
+Per website settings (Security tab) become directives in the site's own file; zones,
+`geo` and `map` blocks they need go into the common file in the http block. They are
+deployed and rolled back like any other change.
+
+- Path rules are a `map` on `$uri` (normalised by nginx) plus a server level
+  `if (...) { return 403; }`, which runs before location matching. A regex location
+  for PHP below a protected path can't bypass them the way a nested `location` could.
+- The ACME challenge location gets `allow all; auth_basic off;` whenever the site
+  restricts access, so renewals keep working. Path rules on `/.well-known/` are refused.
+- Basic auth passwords are hashed with SHA-512 crypt (`$6$`, default 5000 rounds,
+  because nginx hashes on every request) and written to `<managed>/auth/<slug>.htpasswd`.
+  The API never returns hashes: the website endpoint gives names only, and the config
+  viewer, diffs and history show `name:(hash hidden)`. Auth files can't be opened in the
+  editor. Known limitation: the agent writes the file 0644 like every config file, so
+  local users on the host can read the hashes.
+- Values that end up inside quoted nginx strings (realm, CSP, Permissions-Policy) are
+  refused if they contain line breaks, backslashes, `$` or the quote character used.
+- Features are refused when `nginx -V` shows the module was compiled out.
+
 ## Audit
 
 - Agent: one JSON line per request in `/var/log/better-nginx/agent-audit.log`
