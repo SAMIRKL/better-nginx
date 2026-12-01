@@ -17,6 +17,7 @@ const appRoutes: RouteRecordRaw[] = [
   { path: 'ssl/issue', name: 'ssl.issue', component: () => import('@/pages/ssl/SslIssuePage.vue'), meta: { section: 'ssl' } },
   { path: 'ssl/:id(\\d+)', name: 'ssl.show', component: () => import('@/pages/ssl/SslDetailPage.vue'), meta: { section: 'ssl' } },
   { path: 'config', name: 'config', component: () => import('@/pages/config/ConfigPage.vue'), meta: { section: 'config' } },
+  { path: 'config/files/:id(\\d+)/edit', name: 'config.edit', component: () => import('@/pages/config/ConfigEditorPage.vue'), meta: { section: 'config' } },
   { path: 'logs', name: 'logs', component: unavailable, meta: { section: 'logs' } },
   { path: 'monitoring', name: 'monitoring', component: unavailable, meta: { section: 'monitoring' } },
   { path: 'security', name: 'security', component: unavailable, meta: { section: 'security' } },

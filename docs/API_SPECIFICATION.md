@@ -83,6 +83,14 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | POST | `/config/files/{id}/accept` | external → managed keeping the disk version; nothing written |
 | POST | `/config/files/{id}/overwrite` | `{confirm: "<file name>"}`; 202 operation; puts the managed version back through the pipeline |
 | POST | `/config/drift` | run the drift check now → `{checked, changed[], missing[]}` |
+| POST | `/config/files/{id}/check` | `{content}` → `{parse_errors[], test: null}`; parser only, not rate limited |
+| POST | `/config/files/{id}/validate` | `{content, test: true}` → parse errors plus a real `nginx -t` / `php-fpm -t` (written, tested, restored) |
+| PUT | `/config/files/{id}` | `{content, base_sha256, summary?}`; 202 operation; 422 when the file is locked (`edit_blocked` in show), stale or unchanged |
+| GET | `/config/files/{id}/history` | panel versions of the file: `{id, deployment_id, summary, user, at, sha256, current, stats}` |
+| GET | `/config/files/{id}/history/{v}` | `{content, stats, hunks}` against the current file |
+| POST | `/config/files/{id}/restore` | `{version_id, base_sha256}`; 202 operation; a new deployment |
+| POST | `/config/snippets` | `{name, content}` → `<managed>/snippets/<name>.conf`; 201 operation |
+| DELETE | `/config/files/{id}` | snippets only; 202 operation (nginx -t refuses it while something includes it) |
 | GET | `/config/deployments` | paginated history, filters `status`, `trigger`, `path`, `include_tests` |
 | GET | `/config/deployments/{id}` | outputs, errors, restore status, per file diff hunks, `can_rollback` |
 | POST | `/config/deployments/{id}/rollback` | 202 operation, or 422 `{status: conflict\|failed_validation, errors}` with nothing written |

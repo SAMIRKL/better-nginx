@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // in "custom domain" mode nginx proxies to us from loopback
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
         $middleware->append(PanelSecurityHeaders::class);
+        // file contents and PEM blocks have to arrive byte for byte (trailing newline included)
+        $middleware->trimStrings(except: ['content', 'custom_config', 'custom_directives', 'certificate', 'private_key', 'chain']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

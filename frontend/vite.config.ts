@@ -15,6 +15,8 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // monaco's exports map only covers .js files, its codicon css has to be reached directly
+      'monaco-css': fileURLToPath(new URL('./node_modules/monaco-editor/esm/vs/base/browser/ui/codicons/codicon', import.meta.url)),
     },
   },
   server: {

@@ -58,8 +58,9 @@ no `apt-get` / `dnf` operation.
   A `config.deploy` with target `php-fpm` may only write / rename `*.conf` (or
   `*.conf.disabled`) files directly inside the pool dirs of the binary it tests, and only
   reload that binary's own unit; an nginx deploy may not touch pool dirs at all. `php.ini`
-  and the rest of `/etc/php` stay read-only. The panel only writes pools named `bn-*.conf`
-  and refuses names that already exist on disk.
+  and the rest of `/etc/php` stay read-only. The pool manager only creates `bn-*.conf` and
+  refuses names that already exist on disk. Other pool files are only written after the
+  user adopts them and edits them in the config editor.
 - `log_roots` – where `logs.read` may read (default `/var/log/nginx` + dirs from `nginx -V`)
 
 Every path goes through the same check: must be absolute, `filepath.Clean`ed, no NUL,
@@ -73,6 +74,24 @@ Private keys get extra treatment:
 - Keys are only ever written by `cert.import` / `acme.issue` into
   `/var/lib/better-nginx/certs/<name>/privkey.pem` (0600 root) and never returned.
 - `cert.inspect` returns public metadata only (subject, SANs, issuer, validity, fingerprint).
+
+## Config editor
+
+The editor goes through the same deployment pipeline as everything else; there is no
+"write this file" shortcut. A save is refused unless:
+
+- the file is managed (discovered files must be adopted, external changes accepted or
+  overwritten first),
+- the panel doesn't generate it (website, upstream and `bn-*` pool files are edited through
+  their forms, the hook and common files not at all),
+- the sha256 the editor opened is still the one on record, so a second tab or an outside
+  change is never overwritten silently.
+
+Then the file is written, `nginx -t` (or that binary's `php-fpm -t` for pool files) runs,
+and the old content goes back if the test or the reload fails. "Test" runs the same
+pipeline with `test_only` and always restores. Files outside the Better Nginx folder get a
+warning and a confirmation before they are written in place. Snippets can only be created
+and deleted inside `<managed>/snippets/`.
 
 ## Audit
 

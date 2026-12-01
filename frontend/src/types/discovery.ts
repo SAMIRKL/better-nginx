@@ -114,6 +114,20 @@ export interface ConfigFile {
   parse_errors?: { message: string; line: number; column: number }[]
   analysis?: { server_blocks: number; domains: string[]; includes: string[]; confidence: Confidence; status: string; warnings: string[] } | null
   websites?: { id: number; name: string; source: string }[]
+  // why the editor can't change it (null = editable)
+  edit_blocked?: string | null
+}
+
+export interface FileVersion {
+  id: number
+  deployment_id: number
+  summary: string
+  user: string | null
+  at: string
+  sha256: string | null
+  exists: boolean
+  current: boolean
+  stats: { added: number; removed: number }
 }
 
 // ---- config engine

@@ -45,11 +45,21 @@ Route::prefix('/v1')->group(function () {
         Route::get('/config/files', [ConfigurationFileController::class, 'index']);
         Route::get('/config/files/{configurationFile}', [ConfigurationFileController::class, 'show']);
         Route::get('/config/files/{configurationFile}/diff', [ConfigurationFileController::class, 'diff']);
+        Route::post('/config/files/{configurationFile}/check', [ConfigurationFileController::class, 'checkEdit']);
+        Route::get('/config/files/{configurationFile}/history', [ConfigurationFileController::class, 'history']);
+        Route::get('/config/files/{configurationFile}/history/{version}', [ConfigurationFileController::class, 'version'])->whereNumber('version');
+
         Route::get('/config/integration', [ConfigurationFileController::class, 'integration']);
         Route::middleware('throttle:system-actions')->group(function () {
             Route::post('/config/files/{configurationFile}/adopt', [ConfigurationFileController::class, 'adopt']);
             Route::post('/config/files/{configurationFile}/accept', [ConfigurationFileController::class, 'accept']);
             Route::post('/config/files/{configurationFile}/overwrite', [ConfigurationFileController::class, 'overwrite']);
+            // with test=1 this writes, tests and restores, so it sits with the actions
+            Route::post('/config/files/{configurationFile}/validate', [ConfigurationFileController::class, 'validateEdit']);
+            Route::put('/config/files/{configurationFile}', [ConfigurationFileController::class, 'update']);
+            Route::post('/config/files/{configurationFile}/restore', [ConfigurationFileController::class, 'restore']);
+            Route::delete('/config/files/{configurationFile}', [ConfigurationFileController::class, 'destroy']);
+            Route::post('/config/snippets', [ConfigurationFileController::class, 'storeSnippet']);
             Route::post('/config/drift', [ConfigurationFileController::class, 'drift']);
             Route::post('/config/deployments/{deployment}/rollback', [DeploymentController::class, 'rollback']);
         });

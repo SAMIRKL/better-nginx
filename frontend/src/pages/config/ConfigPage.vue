@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ScanSearch, Info, AlertTriangle } from 'lucide-vue-next'
+import { ScanSearch, Info, AlertTriangle, FilePlus2 } from 'lucide-vue-next'
 import BnPageHeader from '@/components/ui/BnPageHeader.vue'
 import BnCard from '@/components/ui/BnCard.vue'
 import BnTabs from '@/components/ui/BnTabs.vue'
 import BnButton from '@/components/ui/BnButton.vue'
+import BnModal from '@/components/ui/BnModal.vue'
+import BnInput from '@/components/ui/BnInput.vue'
+import BnCodeEditor from '@/components/config/BnCodeEditor.vue'
+import { useOperation } from '@/composables/useOperation'
 import ConfigFilesList from './ConfigFilesList.vue'
 import DeploymentsList from './DeploymentsList.vue'
 import { api, ApiError } from '@/services/api'
@@ -30,6 +34,35 @@ const tabs = computed(() => [
   { key: 'deployments', label: t('config.tabs.deployments') },
 ])
 
+// snippets: include-able files in <managed>/snippets, nothing loads them until included
+const snippetOpen = ref(false)
+const snippet = ref({ name: '', content: '# included with: include <managed dir>/snippets/<name>.conf;\n' })
+const snippetError = ref<string | null>(null)
+const { track } = useOperation()
+const creating = ref(false)
+
+async function createSnippet() {
+  creating.value = true
+  snippetError.value = null
+  try {
+    const res = await api.post<{ operation_id: string }>('/config/snippets', snippet.value)
+    const op = await track(res.operation_id)
+    if (op.status !== 'succeeded') {
+      snippetError.value = op.error ?? t('editor.saveFailed')
+      return
+    }
+    toast.success(t('editor.snippetCreated', { name: snippet.value.name }))
+    snippetOpen.value = false
+    snippet.value = { name: '', content: '' }
+    filesList.value?.reload()
+  } catch (e) {
+    const err = e as ApiError
+    snippetError.value = err.message
+  } finally {
+    creating.value = false
+  }
+}
+
 async function checkDrift() {
   checking.value = true
   try {
@@ -50,6 +83,7 @@ async function checkDrift() {
   <div>
     <BnPageHeader :title="$t('nav.config')" :subtitle="$t('config.subtitle')">
       <template #actions>
+        <BnButton :icon="FilePlus2" :disabled="agentDown" @click="snippetOpen = true">{{ $t('editor.newSnippet') }}</BnButton>
         <BnButton :icon="ScanSearch" :loading="checking" :disabled="checking || agentDown" @click="checkDrift">{{ $t('config.checkDrift') }}</BnButton>
       </template>
     </BnPageHeader>
@@ -76,5 +110,18 @@ async function checkDrift() {
       <ConfigFilesList v-if="tab === 'files'" ref="filesList" />
       <DeploymentsList v-else />
     </BnCard>
+
+    <BnModal v-model:open="snippetOpen" :title="$t('editor.newSnippet')" size="lg">
+      <div class="space-y-4">
+        <p class="text-sm text-slate-600 dark:text-slate-400">{{ $t('editor.snippetExplain', { dir: integration?.managed_dir ?? '' }) }}</p>
+        <BnInput v-model="snippet.name" :label="$t('common.name')" placeholder="gzip" mono ltr />
+        <BnCodeEditor v-if="snippetOpen" v-model="snippet.content" height="16rem" :aria-label="$t('editor.snippetContent')" />
+        <p v-if="snippetError" class="whitespace-pre-wrap text-sm text-red-600" role="alert">{{ snippetError }}</p>
+      </div>
+      <template #footer>
+        <BnButton variant="ghost" @click="snippetOpen = false">{{ $t('common.cancel') }}</BnButton>
+        <BnButton variant="primary" :loading="creating" :disabled="!snippet.name || creating" @click="createSnippet">{{ $t('common.create') }}</BnButton>
+      </template>
+    </BnModal>
   </div>
 </template>

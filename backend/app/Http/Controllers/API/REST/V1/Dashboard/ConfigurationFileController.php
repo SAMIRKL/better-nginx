@@ -2,6 +2,12 @@
 
 namespace App\Http\Controllers\API\REST\V1\Dashboard;
 
+use App\Http\Requests\API\REST\V1\Dashboard\ConfigurationFile\APIDashboardConfigurationFileRestoreRequest;
+use App\Http\Requests\API\REST\V1\Dashboard\ConfigurationFile\APIDashboardConfigurationFileUpdateRequest;
+use App\Http\Requests\API\REST\V1\Dashboard\ConfigurationFile\APIDashboardConfigurationFileValidateRequest;
+use App\Http\Requests\API\REST\V1\Dashboard\ConfigurationFile\APIDashboardConfigurationSnippetStoreRequest;
+use App\Models\Deployment;
+use App\Services\Config\ConfigEditor;
 use App\Models\ConfigurationFile;
 use App\Services\Agent\AgentClient;
 use App\Services\Config\ConfigAdopter;
@@ -109,6 +115,81 @@ class ConfigurationFileController
         }
         $op = $service->dispatch($deployment);
         return APIResponse::accepted(['operation_id' => $op->id, 'deployment_id' => $deployment->id, 'status' => $op->status]);
+    }
+
+    /**
+     * Parser errors only, cheap enough to run while typing.
+     */
+    public function checkEdit(APIDashboardConfigurationFileValidateRequest $request, ConfigurationFile $configurationFile, ConfigEditor $editor): Response
+    {
+        return APIResponse::ok($editor->validate($configurationFile, (string) $request->input('content'), false));
+    }
+
+    /**
+     * Parser errors, and with test=1 a real nginx -t / php-fpm -t of the edit.
+     */
+    public function validateEdit(APIDashboardConfigurationFileValidateRequest $request, ConfigurationFile $configurationFile, ConfigEditor $editor): Response
+    {
+        return APIResponse::ok($editor->validate($configurationFile, (string) $request->input('content'), $request->boolean('test')));
+    }
+
+    /**
+     * Save an edit from the editor (deployed like everything else).
+     */
+    public function update(APIDashboardConfigurationFileUpdateRequest $request, ConfigurationFile $configurationFile, ConfigEditor $editor, DeploymentService $service): Response
+    {
+        $deployment = $editor->save($configurationFile, (string) $request->input('content'), $request->input('base_sha256'), $request->input('summary'));
+        return $this->dispatched($deployment, $service);
+    }
+
+    public function history(ConfigurationFile $configurationFile, ConfigEditor $editor): Response
+    {
+        return APIResponse::ok($editor->history($configurationFile));
+    }
+
+    public function version(ConfigurationFile $configurationFile, int $version, ConfigEditor $editor): Response
+    {
+        $v = $editor->version($configurationFile, $version);
+        return APIResponse::ok([
+            'id' => $v->id,
+            'content' => $v->after_content,
+            'stats' => LineDiff::stats($configurationFile->content, $v->after_content),
+            'hunks' => LineDiff::hunks($configurationFile->content, $v->after_content),
+        ]);
+    }
+
+    /**
+     * Put an older version back. It's a new deployment, so it can be undone too.
+     */
+    public function restore(APIDashboardConfigurationFileRestoreRequest $request, ConfigurationFile $configurationFile, ConfigEditor $editor, DeploymentService $service): Response
+    {
+        $v = $editor->version($configurationFile, (int) $request->input('version_id'));
+        $deployment = $editor->save($configurationFile, $v->after_content, $request->input('base_sha256'), 'Restore ' . basename($configurationFile->path) . " to the version of deployment #{$v->snapshot->deployment_id}");
+        return $this->dispatched($deployment, $service);
+    }
+
+    public function storeSnippet(APIDashboardConfigurationSnippetStoreRequest $request, ConfigEditor $editor, DeploymentService $service): Response
+    {
+        return $this->dispatched($editor->createSnippet($request->input('name'), (string) $request->input('content')), $service, 201);
+    }
+
+    public function destroy(ConfigurationFile $configurationFile, ConfigEditor $editor, DeploymentService $service): Response
+    {
+        return $this->dispatched($editor->deleteSnippet($configurationFile), $service);
+    }
+
+    protected function dispatched(Deployment $deployment, DeploymentService $service, int $okStatus = 202): Response
+    {
+        if ($deployment->status !== 'pending') {
+            return bn_error_response(422, [
+                'deployment_id' => $deployment->id,
+                'status' => $deployment->status,
+                'errors' => $deployment->diagnostics['errors'] ?? [],
+            ], $deployment->diagnostics['errors'][0] ?? 'The change was rejected');
+        }
+        $op = $service->dispatch($deployment);
+        $payload = ['operation_id' => $op->id, 'deployment_id' => $deployment->id];
+        return $okStatus === 201 ? APIResponse::created($payload) : APIResponse::accepted($payload);
     }
 
     /**

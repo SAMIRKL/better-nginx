@@ -65,7 +65,7 @@ Test locations:
 ## Phase 7 — Advanced management
 - [x] PHP manager: pools create / edit / delete (bn-*.conf, php-fpm -t, reload, restore on failure), reload, re-detect — local + sandbox (php-fpm 8.3, reload by USR2, no systemd)
 - [ ] PHP install workflow (spec 8.5) — not built, the agent runs no package manager
-- [ ] Config editor (Monaco, diff, validate, apply, history)
+- [x] Config editor (Monaco with nginx/ini highlighting, check, real nginx -t / php-fpm -t, save through the pipeline, stale-save guard, history + restore, snippets) — local + sandbox (API); UI vitest only, not clicked in a real browser
 - [ ] Security manager
 - [x] Service manager (systemd units, php-fpm tested first, own units protected) — local with a faked agent only; **the sandbox has no systemd**, so start/stop never ran for real
 - [ ] Backup manager

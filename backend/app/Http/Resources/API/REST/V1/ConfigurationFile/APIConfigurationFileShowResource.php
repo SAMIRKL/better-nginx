@@ -18,6 +18,9 @@ class APIConfigurationFileShowResource extends JsonResource
         return [
             ...new APIConfigurationFileIndexResource($this->resource)->toArray($request),
             'content' => $this->content,
+            'sha256' => $this->sha256,
+            // what the editor may do with it
+            'edit_blocked' => app(\App\Services\Config\ConfigEditor::class)->blockedReason($this->resource),
             'parse_errors' => $this->parse_errors ?? [],
             'disk_sha256' => $this->disk_sha256,
             'analysis' => $latest ? [

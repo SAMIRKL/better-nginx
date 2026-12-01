@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Lock, Link2, ShieldCheck, Check, Undo2, AlertTriangle } from 'lucide-vue-next'
+import { Lock, Link2, ShieldCheck, Check, Undo2, AlertTriangle, Pencil } from 'lucide-vue-next'
 import BnButton from '@/components/ui/BnButton.vue'
 import DiffView from './DiffView.vue'
 import { ApiError } from '@/services/api'
@@ -164,10 +164,11 @@ const lines = computed(() => {
         <DiffView v-else-if="diff.data.value" :hunks="diff.data.value.hunks" :old-label="$t('config.managedVersion')" :new-label="$t('config.diskVersion')" />
       </div>
 
-      <p v-else class="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+      <div v-else class="flex flex-wrap items-start gap-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
         <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        {{ $t('config.managedExplain') }}
-      </p>
+        <p class="min-w-0 flex-1">{{ file.edit_blocked ?? $t('config.managedExplain') }}</p>
+        <BnButton v-if="!file.edit_blocked" size="sm" :icon="Pencil" @click="$router.push(`/config/files/${file.id}/edit`)">{{ $t('editor.open') }}</BnButton>
+      </div>
 
       <ul v-if="file.parse_errors?.length" class="space-y-1 text-xs text-red-600">
         <li v-for="(e, i) in file.parse_errors" :key="i" dir="ltr">line {{ e.line }}:{{ e.column }} — {{ e.message }}</li>
