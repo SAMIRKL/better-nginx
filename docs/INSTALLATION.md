@@ -181,7 +181,8 @@ the package, its `.sig`, `install.sh` with the public key built in, and `latest.
 (the update feed). Changelog text comes from the `## <version>` section of
 `CHANGELOG.md` when that file exists.
 
-Without `BN_SIGNING_KEY` a development key is created in `.cache/keys/` (git ignored).
+`BN_SIGNING_KEY` must be the private half of `packaging/release.pub.pem`, otherwise the
+build stops. Without `BN_SIGNING_KEY` a development key is created in `.cache/keys/` (git ignored).
 Packages signed with it only install where its public half is trusted, i.e. with the
 `install.sh` from the same build. See ADMINISTRATION.md for making the real key.
 

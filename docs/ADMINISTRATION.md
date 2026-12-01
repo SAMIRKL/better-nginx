@@ -109,8 +109,10 @@ chmod 600 release.key
 openssl pkey -in release.key -pubout -out release.pub.pem
 ```
 
-Build with `BN_SIGNING_KEY=/path/to/release.key scripts/build-release.sh <version>`.
-The public key goes into every package and into the published `install.sh`.
+The public half is committed as `packaging/release.pub.pem`. Build with
+`BN_SIGNING_KEY=/path/to/release.key scripts/build-release.sh <version>`; the build
+refuses a key that doesn't match the committed public key. The public key goes into
+every package and into the published `install.sh`.
 
 To change the key on servers that are already installed, copy the new public key to
 `/etc/better-nginx/release.pub.pem` (root, 0644) on each of them. A package with a

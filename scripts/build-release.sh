@@ -31,7 +31,14 @@ pkg="$dist/$name-linux-$arch.tar.gz"
 log() { printf '\n== %s\n' "$*" >&2; }
 
 key="${BN_SIGNING_KEY:-}"
-if [[ -z "$key" ]]; then
+if [[ -n "$key" ]]; then
+  # a real release must be signed by the key whose public half is in the repo;
+  # servers only accept updates from that one
+  if ! cmp -s <(openssl pkey -in "$key" -pubout) "$root/packaging/release.pub.pem"; then
+    echo "BN_SIGNING_KEY does not match packaging/release.pub.pem; refusing to sign with it" >&2
+    exit 1
+  fi
+else
   key="$root/.cache/keys/release-dev.key"
   if [[ ! -f "$key" ]]; then
     log "no BN_SIGNING_KEY, creating a development key in $key"
