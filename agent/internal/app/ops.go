@@ -87,6 +87,11 @@ func (a *App) Register(r *ops.Registry) {
 		Action string `json:"action"`
 	}
 	r.Add("service.control", 120*time.Second, h(func(ctx context.Context, p serviceParams) (any, error) {
+		// Better Nginx's own units are only stopped and started by updates. The panel
+		// refuses this too, but a compromised panel shouldn't be able to stop the agent.
+		if strings.HasPrefix(p.Unit, "better-nginx") {
+			return nil, ops.Errf("unit_denied", "Better Nginx's own services are managed with systemctl on the server")
+		}
 		// nginx has its own op that tests the config first, don't let this bypass it
 		if strings.HasPrefix(p.Unit, "nginx") || strings.HasPrefix(p.Unit, "openresty") || strings.HasPrefix(p.Unit, "angie") {
 			return nil, ops.Errf("use_nginx_control", "use nginx.control for nginx, it tests the config first")
@@ -226,6 +231,36 @@ func (a *App) Register(r *ops.Registry) {
 	}
 	r.Add("log.chunk", 0, h(func(ctx context.Context, p chunkParams) (any, error) {
 		return logs.Chunk(a.Policy, p.Path, p.Offset, p.Length)
+	}))
+
+	// ---- updates (signed packages only, see internal/update)
+	type pkgParams struct {
+		Name           string `json:"name"`
+		AllowDowngrade bool   `json:"allow_downgrade"`
+	}
+	r.Add("update.status", 0, h(func(ctx context.Context, _ none) (any, error) {
+		st, err := a.Updates.Status()
+		if err != nil {
+			return nil, err
+		}
+		_, keyErr := os.Stat(a.Cfg.UpdatePublicKey)
+		return map[string]any{
+			"current": a.Updates.CurrentVersion(), "agent_version": Version, "state": st,
+			"packages": a.Updates.Packages(), "incoming_dir": a.Updates.Incoming(),
+			"release_key": keyErr == nil,
+		}, nil
+	}))
+	r.Add("update.inspect", 120*time.Second, h(func(ctx context.Context, p pkgParams) (any, error) {
+		return a.Updates.Inspect(p.Name)
+	}))
+	r.Add("update.apply", 300*time.Second, h(func(ctx context.Context, p pkgParams) (any, error) {
+		return a.Updates.Start(p.Name, p.AllowDowngrade)
+	}))
+	r.Add("update.rollback", 0, h(func(ctx context.Context, _ none) (any, error) {
+		return a.Updates.Rollback()
+	}))
+	r.Add("update.history", 0, h(func(ctx context.Context, _ none) (any, error) {
+		return a.Updates.History(), nil
 	}))
 
 	// ---- certificates

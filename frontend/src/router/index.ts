@@ -24,6 +24,7 @@ const appRoutes: RouteRecordRaw[] = [
   { path: 'php', name: 'php', component: () => import('@/pages/php/PhpPage.vue'), meta: { section: 'php' } },
   { path: 'services', name: 'services', component: () => import('@/pages/services/ServicesPage.vue'), meta: { section: 'services' } },
   { path: 'backups', name: 'backups', component: () => import('@/pages/backups/BackupsPage.vue'), meta: { section: 'backups' } },
+  { path: 'updates', name: 'updates', component: () => import('@/pages/updates/UpdatesPage.vue'), meta: { section: 'updates' } },
   { path: 'discovery', name: 'discovery', component: () => import('@/pages/discovery/DiscoveryPage.vue'), meta: { section: 'discovery' } },
   { path: 'settings', name: 'settings', component: () => import('@/pages/settings/SettingsPage.vue'), meta: { section: 'settings' } },
 ]

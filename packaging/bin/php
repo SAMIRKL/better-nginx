@@ -1,0 +1,4 @@
+#!/bin/sh
+# The bundled PHP is `frankenphp php-cli`. Laravel starts sub-processes with
+# PHP_BINARY (schedule:work -> schedule:run), so PHP_BINARY points here.
+exec "$(dirname "$(readlink -f "$0")")/frankenphp" php-cli "$@"

@@ -80,12 +80,13 @@ Test locations:
 - Not built: response time metrics, email / webhook delivery of notifications, websockets (pages poll)
 
 ## Phase 9 — Installer & production
-- [ ] install.sh (18 stages, report)
-- [ ] uninstall.sh (preserving by default)
-- [ ] Update manager (signed packages, rollback)
-- [ ] Hardening review
-- [ ] Release packaging script
-- [ ] Admin docs
+- [x] install.sh: 18 stages, signed package check, existing nginx / PHP / SSL left alone, panel domain as a normal proxy website, report — **systemd container** (privileged, `scripts/installer-test.sh`) on Ubuntu 22.04, 24.04, Debian 12, 13 with an existing nginx + php-fpm site (checksums before and after); **not on a real VM / cloud server**, arm64 not built or run
+- [x] uninstall.sh: keeps data and nginx config by default, `--remove-nginx-config` (saved first, put back if `nginx -t` fails), `--purge` (refused while nginx uses our certificate files) — systemd container
+- [x] Update manager: Ed25519 signed packages, safe unpacking, backup first (panel), DB copy, migrations, health check, automatic rollback on failure, manual rollback, history, `better-nginx` CLI, panel Updates page — Go tests (tampering, unsafe tar entries, failed health / migrations roll back) + container: CLI and panel API update and rollback, tampered package refused, a new migration ran and was rolled back with the database. Panel page: vitest + headless Chrome against the sandbox agent (en / fa, light / dark, a real package verified in the page); the Install button itself was not clicked in a browser (the install ran through the same API in the container). The update feed was only tested with a faked HTTP server
+- [x] Hardening review — see SECURITY_MODEL "Production hardening"; no third party review
+- [x] Release packaging script (`scripts/build-release.sh`, FrankenPHP pinned by sha256, dev signing key when none is given)
+- [x] Admin docs (INSTALLATION.md, ADMINISTRATION.md)
+- Not built: a fallback runtime when FrankenPHP can't run, automatic updates (on purpose), arm64 testing
 
 ## Technical risks
 
@@ -95,16 +96,17 @@ Test locations:
 | Reload succeeds but workers fail to bind (port in use) | silent outage | Verify stage checks unit state + scans error log tail for `[emerg]` after reload |
 | Parser misses an exotic syntax (lua blocks, map with regex, `if` with parens) | wrong analysis | lossless AST + `partial` confidence; we never regenerate unmanaged files from the AST |
 | SQLite lock contention (web + worker + scheduler) | `database is locked` | WAL + busy_timeout 5000 + short transactions |
-| FrankenPHP static binary not available for arch | panel won't start | documented fallback runtime (see ARCHITECTURE §9) |
+| FrankenPHP static binary not available for arch | panel won't start | amd64 / arm64 only; the installer checks the binary runs and stops otherwise (no fallback runtime) |
 | No systemd (containers, WSL) | service control fails | agent init detection + `nginx -s` fallback |
 | ACME rate limits during testing | locked out for a week | staging directory URL is the default until the admin flips "production" |
-| Debian 13 / Ubuntu 22.04 package differences | installer breakage | installer only needs `curl`, `ca-certificates`, `tar`, `openssl`; everything else is bundled |
+| Debian 13 / Ubuntu 22.04 package differences | installer breakage | installer only needs base tools + OpenSSL 3; everything else is bundled; all four distros run in `scripts/installer-test.sh` |
 
 ## Dependencies
 
-Runtime on the target server: `curl`, `tar`, `ca-certificates`, `openssl`, systemd (optional,
-recommended), nginx (any build, not installed by us unless the admin asks).
-Bundled: FrankenPHP static binary (PHP 8.4), Go agent static binary, Laravel vendor dir,
-built SPA.
+Runtime on the target server: systemd, `tar`, `openssl` (3.x), `iproute2`, `curl` (for
+`--url` and the health check), nginx (any build, not installed by us unless the admin
+passes `--install-nginx`).
+Bundled: FrankenPHP v1.13.5 static binary (PHP 8.5), Go agent static binary, Laravel vendor
+dir, built SPA.
 Dev: PHP ≥ 8.3 + composer, Node ≥ 22, Go ≥ 1.22 (toolchain auto-download to 1.24), Docker
 for the sandbox.

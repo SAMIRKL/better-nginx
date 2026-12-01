@@ -15,3 +15,6 @@ node_modules/
 .vscode/
 /tests/integration/.sandbox/
 /.sandbox/
+
+# downloaded build inputs (frankenphp)
+/.cache/

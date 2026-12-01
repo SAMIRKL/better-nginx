@@ -1,0 +1,51 @@
+# FrankenPHP config for the Better Nginx panel, installed as /etc/better-nginx/Caddyfile.
+# Ports and the certificate come from runtime.env.
+{
+	admin off
+	# our own certificate on the direct port; no ACME, no redirects
+	auto_https off
+	frankenphp
+	servers {
+		# the panel domain arrives through the local nginx
+		trusted_proxies static 127.0.0.1/32 ::1/128
+	}
+	log {
+		output file /var/log/better-nginx/panel/server.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+		level WARN
+	}
+}
+
+(panel) {
+	root * /opt/better-nginx/current/backend/public
+	encode zstd gzip
+	# Laravel sets these on its own responses (PanelSecurityHeaders); `?` only fills
+	# them in where it didn't, i.e. on static files
+	header {
+		?X-Content-Type-Options nosniff
+		?X-Frame-Options DENY
+		?Referrer-Policy same-origin
+		?Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	# the built SPA has hashed file names
+	@assets path /app/assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	php_server
+}
+
+# direct access: https://<server>:2087
+https://:{$BN_PANEL_PORT} {
+	bind {$BN_PANEL_BIND}
+	tls {$BN_PANEL_CERT} {$BN_PANEL_KEY}
+	header ?Strict-Transport-Security "max-age=31536000"
+	import panel
+}
+
+# only for nginx on this server (panel domain), never public
+http://127.0.0.1:{$BN_PANEL_LOCAL_PORT} {
+	bind 127.0.0.1
+	import panel
+}

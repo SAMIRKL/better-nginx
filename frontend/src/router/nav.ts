@@ -1,6 +1,6 @@
 import type { Component } from 'vue'
 import {
-  LayoutDashboard, Globe, ArrowLeftRight, ShieldCheck, FileCode2, ScrollText, Activity, Lock, Code2, Server, Archive, Settings, Radar,
+  LayoutDashboard, Globe, ArrowLeftRight, ShieldCheck, FileCode2, ScrollText, Activity, Lock, Code2, Server, Archive, Settings, Radar, PackageCheck,
 } from 'lucide-vue-next'
 
 export interface NavItem {
@@ -25,6 +25,7 @@ export const navItems: NavItem[] = [
   { key: 'php', to: '/php', icon: Code2, group: 'server' },
   { key: 'services', to: '/services', icon: Server, group: 'system', quick: true },
   { key: 'backups', to: '/backups', icon: Archive, group: 'system' },
+  { key: 'updates', to: '/updates', icon: PackageCheck, group: 'system' },
   { key: 'settings', to: '/settings', icon: Settings, group: 'system', quick: true },
   { key: 'discovery', to: '/discovery', icon: Radar, group: 'system' },
 ]

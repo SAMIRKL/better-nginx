@@ -13,7 +13,9 @@ what the agent's allowlist lets it do, on the paths the root-owned policy file l
 | Agent     | `root`  | allowlisted binaries and policy paths |
 
 The `betternginx` user is not in `sudoers`, has `/usr/sbin/nologin` as shell, and owns
-only `/var/lib/better-nginx` (0750) and `/var/log/better-nginx/panel` .
+only `/var/lib/better-nginx/panel` and `/var/log/better-nginx/panel`. It can write into
+two root owned inboxes (`panel-export`, `updates/incoming`, both 2770) that the agent
+only reads from with `O_NOFOLLOW`. Full permission table: INSTALLATION.md.
 
 ## Agent IPC
 
@@ -43,8 +45,12 @@ Executables the agent may run (resolved to absolute paths at startup, never via 
 - `systemctl` (`show`, `list-unit-files`, `list-units`, `is-active`, `reload`, `restart`, `start`, `stop`)
   — only for units matching `service_patterns` (default `nginx`, `openresty`, `angie`,
   `php*-fpm`, `php-fpm*`, `php*-php-fpm`, `better-nginx-*`). `service.control` refuses nginx
-  units (they go through `nginx.control`, which tests first); the panel additionally refuses
-  stopping its own units and runs `php-fpm -t` before starting / reloading php-fpm.
+  units (they go through `nginx.control`, which tests first) and every `better-nginx*` unit,
+  so a compromised panel can't stop the agent; only an update stops and starts the panel
+  units, from inside the agent. The panel also runs `php-fpm -t` before starting /
+  reloading php-fpm.
+- the bundled `frankenphp php-cli artisan` of the current release, as `betternginx` with
+  the units' environment, only during an update (migrate, optimize)
 
 No package manager is run. A PHP install workflow (spec 8.5) is **not built**: the agent has
 no `apt-get` / `dnf` operation.
@@ -123,6 +129,47 @@ deployed and rolled back like any other change.
 - The stub_status page the panel can add listens on a loopback address only and also
   denies every client but `127.0.0.1` / `::1`. The agent only fetches stub_status from
   a loopback http URL set in the root-owned `agent.json`, never one sent by the panel.
+
+## Updates
+
+- Packages are signed with Ed25519. The `.sig` holds a statement
+  `bnrel1 / version / arch / sha256` and its signature, so a valid package can't be renamed
+  into another version or architecture, and any changed byte fails the sha256.
+- The public key is root owned (`/etc/better-nginx/release.pub.pem`). The panel can put
+  files into `updates/incoming` but never chooses the key; the agent copies the files into
+  a root-only staging dir first and verifies that copy, so nothing can be swapped between
+  the check and the unpacking.
+- Unpacking takes plain files and folders under `better-nginx-<v>/` only: links, hard
+  links, devices, absolute paths and `..` are refused, setuid / setgid / sticky bits and
+  group / world write are dropped, files are created with `O_EXCL`, and there are caps on
+  entry count and total size.
+- The published `install.sh` carries the public key, so a first install doesn't trust a
+  key from inside the package it checks. Installing from an unpacked folder skips the
+  check and the report says so.
+- Updates never touch nginx or PHP. The panel database is copied before migrations and
+  restored if the new release doesn't come up.
+
+## Production hardening (Phase 9 review)
+
+Checked in the systemd container on Ubuntu 22.04 / 24.04 and Debian 12 / 13
+(`scripts/installer-test.sh`):
+
+- panel, worker and scheduler run as `betternginx`, the agent as root; the panel units
+  have `ProtectSystem=strict`, no capabilities, `NoNewPrivileges`, `PrivateTmp`,
+  `PrivateDevices`, a syscall filter and only their data / log dirs writable
+- `betternginx` can't read `agent.json` or `backup.key` and can't write `/opt/better-nginx`
+- the loopback listener (2089) binds `127.0.0.1` only
+- `APP_DEBUG=false`, `APP_ENV=production` in the generated `panel.env`
+- API calls from another origin don't get cookie auth (401)
+- the agent refuses unknown operations and stopping `better-nginx-*` units
+- a tampered package is refused before anything is unpacked
+
+Sanctum treats only same-host requests as stateful (`Sanctum::currentRequestHost()`): the
+SPA is served by the panel itself, so the page and the API always share a host, whether
+it's opened by IP, hostname or panel domain.
+
+Not done: a third party review, AppArmor / SELinux profiles, running the agent with a
+reduced capability set (it needs to write config as root and talk to systemd).
 
 ## Audit
 

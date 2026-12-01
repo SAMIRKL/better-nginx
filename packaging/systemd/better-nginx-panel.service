@@ -1,0 +1,44 @@
+# Better Nginx web panel (FrankenPHP). Independent of the nginx it manages:
+# :2087 with its own certificate, and 127.0.0.1:2089 for a panel domain proxied by nginx.
+[Unit]
+Description=Better Nginx panel
+Documentation=file:///opt/better-nginx/current/docs/ADMINISTRATION.md
+After=network.target better-nginx-agent.service
+Wants=better-nginx-agent.service
+
+[Service]
+Type=simple
+ExecStart=/opt/better-nginx/current/bin/frankenphp run --config /etc/better-nginx/Caddyfile
+Restart=on-failure
+RestartSec=3
+User=betternginx
+Group=betternginx
+EnvironmentFile=/etc/better-nginx/runtime.env
+WorkingDirectory=/opt/better-nginx/current/backend
+UMask=0027
+
+# read-only everywhere except its own data and logs, no privileges at all
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/better-nginx /var/log/better-nginx -/run/better-nginx
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

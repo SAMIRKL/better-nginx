@@ -78,5 +78,11 @@ export const api = {
       throw toApiError(err)
     }
   },
+  // multipart, no timeout (release packages are ~70 MB), progress in percent
+  upload: <T>(url: string, form: FormData, onProgress?: (percent: number) => void) =>
+    request<T>({
+      method: 'post', url, data: form, timeout: 0,
+      onUploadProgress: (e) => onProgress?.(e.total ? Math.round((e.loaded / e.total) * 100) : 0),
+    }),
   csrf: () => axios.get('/sanctum/csrf-cookie', { withCredentials: true }),
 }

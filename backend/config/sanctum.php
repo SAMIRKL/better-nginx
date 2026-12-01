@@ -18,11 +18,15 @@ return [
     |
     */
 
+    // The SPA is served by the panel itself, so the page and the API always share
+    // a host: the IP, the hostname or the panel domain, whichever was typed in.
+    // currentRequestHost() makes exactly those same-origin calls stateful; a page
+    // on another site never matches.
     'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
-        '%s%s',
+        '%s%s%s',
         'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
         Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
+        Sanctum::currentRequestHost(),
     ))),
 
     /*

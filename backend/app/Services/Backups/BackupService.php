@@ -291,7 +291,7 @@ class BackupService
             // the full dir already holds the managed one
             $components = array_values(array_diff($components, ['nginx_managed']));
         }
-        $names = ['manual' => 'Manual backup', 'scheduled' => 'Scheduled backup', 'pre_deploy' => 'Before deployment', 'pre_restore' => 'Before restore'];
+        $names = ['manual' => 'Manual backup', 'scheduled' => 'Scheduled backup', 'pre_deploy' => 'Before deployment', 'pre_restore' => 'Before restore', 'pre_update' => 'Before update'];
         return Backup::create([
             'uuid' => (string) Str::uuid(),
             'name' => ($names[$type] ?? 'Backup') . ' ' . now()->format('Y-m-d H:i'),

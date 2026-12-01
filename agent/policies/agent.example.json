@@ -20,7 +20,7 @@
   "service_patterns": ["nginx", "openresty", "angie", "php*-fpm", "php-fpm*", "php*-php-fpm", "better-nginx-*"],
   "stub_status_url": "http://127.0.0.1:8089/better-nginx-status",
   "php_extra_binaries": [],
-  "allow_package_install": true,
+  "allow_package_install": false,
   "init": "auto",
   "install_dir": "/opt/better-nginx",
   "panel_user": "betternginx"

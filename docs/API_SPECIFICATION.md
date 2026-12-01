@@ -159,5 +159,13 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | POST | `/notifications/read` | `{ids?}`; without ids marks all as read |
 | DELETE | `/notifications/read` | deletes the read ones |
 | DELETE | `/notifications/{id}` | |
+| GET | `/updates` | `{current, agent_version, panel_version, state, packages, release_key, feed_configured, history}`; `state` is the running or last update / rollback with its steps |
+| POST | `/updates/check` | reads `BN_UPDATE_FEED_URL`; `{configured: false}` without a feed, else `{version, current, newer, changelog, file, sha256}`; 422 when the feed is unreadable or names a bad file |
+| POST | `/updates/download` | downloads the feed's package and `.sig` into the inbox, checks the feed sha256, then returns what `/updates/inspect` returns |
+| POST | `/updates/upload` | multipart `package` + `signature`; the package name must be `better-nginx-<v>-linux-<arch>.tar.gz`; returns the verified package |
+| POST | `/updates/inspect` | `{name}`; the agent checks the signature and reads the manifest: `{version, current, newer, changelog, sha256, size, built_at, commit}`; 422 `bad_signature`, `wrong_arch`, `no_release_key` |
+| DELETE | `/updates/packages/{name}` | removes a package and its `.sig` from the inbox |
+| POST | `/updates/apply` | `{name, backup = true, allow_downgrade = false}`; backup first (422 and nothing changed if it fails), then 202 `{state, backup_id}`; the panel stops shortly after, poll `GET /updates` |
+| POST | `/updates/rollback` | `{confirm: "rollback"}`; 202 `{state}`; 422 `nothing_to_roll_back` or `update_running` (also while the agent restarts after an update) |
 
 Agent errors map to `503` (`agent_unavailable`) or `422` (`details.code` = agent error code).

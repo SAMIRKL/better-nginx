@@ -26,6 +26,16 @@ changes safely (validate → backup → test → reload → verify, with automat
 
 Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Install
+
+```bash
+sudo bash install.sh --package better-nginx-<version>-linux-amd64.tar.gz
+```
+
+Ubuntu 22.04 / 24.04, Debian 12 / 13 with systemd. See [docs/INSTALLATION.md](docs/INSTALLATION.md)
+and [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md) (updates, the `better-nginx` command,
+keys, troubleshooting).
+
 ## Development
 
 ```bash

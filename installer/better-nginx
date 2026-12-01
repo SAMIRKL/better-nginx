@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Better Nginx admin command, linked as /usr/local/sbin/better-nginx.
+set -Eeuo pipefail
+
+PREFIX=/opt/better-nginx
+ETC=/etc/better-nginx
+DATA=/var/lib/better-nginx
+PANEL_USER=betternginx
+UNITS=(better-nginx-agent better-nginx-panel better-nginx-worker better-nginx-scheduler)
+
+usage() {
+  cat <<'EOF'
+usage: better-nginx <command>
+
+  status                     versions, services, ports
+  update FILE.tar.gz         install a signed release (FILE.tar.gz.sig next to it)
+         [--allow-downgrade] [--yes]
+  rollback [--yes]           go back to the release before the last update
+  history                    past updates and rollbacks
+  reset-password [USER]      set a new password for the administrator
+  restart                    restart the panel, worker and scheduler
+  logs [UNIT]                follow the journal of the Better Nginx services
+  uninstall [options]        remove Better Nginx (see: better-nginx uninstall --help)
+EOF
+}
+
+need_root() { [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }; }
+
+agent() { "$PREFIX/current/bin/better-nginx-agent" call -config "$ETC/agent.json" "$@"; }
+
+# first value of "key": "value" in the agent's JSON
+field() { sed -n "s/^ *\"$1\": \"\{0,1\}\([^\",]*\)\"\{0,1\},\{0,1\}$/\1/p" | head -n1; }
+
+artisan() {
+  local envs=()
+  while IFS= read -r line; do [[ "$line" =~ ^[A-Z_]+= ]] && envs+=("$line"); done < "$ETC/runtime.env"
+  (cd "$PREFIX/current/backend" && runuser -u "$PANEL_USER" -- env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME="$DATA/panel" "${envs[@]}" \
+    "$PREFIX/current/bin/php" artisan "$@")
+}
+
+confirm() {
+  [[ "${YES:-0}" == 1 ]] && return 0
+  local a; read -r -p "$1 [y/N] " a; [[ "$a" == y || "$a" == yes ]]
+}
+
+# polls update.status until the update / rollback is no longer running. The agent
+# restarts itself at the end, so a refused connection for a few seconds is normal.
+follow() {
+  local seen=0 out status
+  while true; do
+    if out="$(agent update.status 2>/dev/null)"; then
+      # print the steps we haven't printed yet
+      mapfile -t steps < <(sed -n 's/^ *"message": "\(.*\)",\{0,1\}$/\1/p' <<<"$out")
+      for ((i = seen; i < ${#steps[@]}; i++)); do echo "  ${steps[$i]}"; done
+      seen=${#steps[@]}
+      status="$(sed -n '/"state"/,$p' <<<"$out" | field status)"
+      if [[ -n "$status" && "$status" != running ]]; then
+        echo "result: $status"
+        if [[ "$status" == succeeded ]]; then
+          # the agent restarts on the new binary a moment after a success
+          sleep 4
+          return 0
+        fi
+        return 1
+      fi
+    fi
+    sleep 2
+  done
+}
+
+cmd_status() {
+  echo "Better Nginx $(cat "$PREFIX/current/backend/VERSION" 2>/dev/null || echo '?') ($(readlink "$PREFIX/current"))"
+  "$PREFIX/current/bin/better-nginx-agent" version 2>/dev/null | sed 's/^/agent: /' || true
+  echo
+  for u in "${UNITS[@]}"; do printf '  %-26s %s\n' "$u" "$(systemctl is-active "$u" 2>/dev/null || true)"; done
+  echo
+  local port; port="$(sed -n 's/^BN_PANEL_PORT=//p' "$ETC/runtime.env")"
+  printf '  panel  https://<server>:%s  -> HTTP %s\n' "$port" "$(curl -sk -o /dev/null -w '%{http_code}' "https://127.0.0.1:$port/up" || echo -)"
+  if [[ $EUID -eq 0 ]]; then
+    if agent agent.info >/dev/null 2>&1; then echo "  agent  answers on /run/better-nginx/agent.sock"; else echo "  agent  does not answer"; fi
+    local st; st="$(agent update.status 2>/dev/null | sed -n '/"state"/,$p' | field status || true)"
+    [[ -n "$st" ]] && echo "  last update: $st"
+  fi
+}
+
+cmd_update() {
+  need_root
+  local file="" down=false
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --allow-downgrade) down=true ;;
+      --yes|-y) YES=1 ;;
+      *) file="$1" ;;
+    esac; shift
+  done
+  [[ -f "$file" && -f "$file.sig" ]] || { echo "need FILE.tar.gz and FILE.tar.gz.sig" >&2; exit 1; }
+  local name; name="$(basename "$file")"
+  # the agent copies it out of incoming and checks the signature there
+  install -m 0640 -o root -g "$PANEL_USER" "$file" "$DATA/updates/incoming/$name"
+  install -m 0640 -o root -g "$PANEL_USER" "$file.sig" "$DATA/updates/incoming/$name.sig"
+  local info; info="$(agent update.inspect "{\"name\":\"$name\"}")" || { echo "$info"; exit 1; }
+  echo "package:   $name (signature OK)"
+  echo "installed: $(field current <<<"$info")"
+  echo "new:       $(field version <<<"$info")"
+  echo "A backup of the nginx and PHP config and the panel database is NOT made by this command;"
+  echo "updating from the panel makes one first. The database is copied before migrations either way."
+  confirm "Install it?" || exit 1
+  agent update.apply "{\"name\":\"$name\",\"allow_downgrade\":$down}" >/dev/null
+  follow
+}
+
+cmd_rollback() {
+  need_root
+  [[ "${1:-}" == --yes || "${1:-}" == -y ]] && YES=1
+  echo "Rolling back restores the previous release AND the panel database from before the last update."
+  echo "Changes made in the panel since that update are lost (the current database is kept in $DATA/updates/snapshots)."
+  confirm "Roll back?" || exit 1
+  agent update.rollback >/dev/null
+  follow
+}
+
+case "${1:-}" in
+  status) cmd_status ;;
+  update) shift; cmd_update "$@" ;;
+  rollback) shift; cmd_rollback "$@" ;;
+  history) need_root; agent update.history ;;
+  reset-password)
+    need_root
+    user="${2:-}"
+    [[ -n "$user" ]] || { read -r -p "Username: " user; }
+    read -r -s -p "New password (min 10 chars): " pw; echo
+    read -r -s -p "Again: " pw2; echo
+    [[ "$pw" == "$pw2" ]] || { echo "passwords differ" >&2; exit 1; }
+    printf '%s\n' "$pw" | artisan bn:admin "$user" --reset --password-stdin ;;
+  restart) need_root; systemctl restart better-nginx-panel better-nginx-worker better-nginx-scheduler; echo restarted ;;
+  logs) journalctl -f -u "${2:-better-nginx-*}" ;;
+  uninstall) need_root; shift; exec "$PREFIX/current/installer/uninstall.sh" "$@" ;;
+  -h|--help|help|"") usage ;;
+  *) echo "unknown command $1" >&2; usage; exit 2 ;;
+esac

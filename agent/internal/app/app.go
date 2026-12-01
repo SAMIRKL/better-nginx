@@ -19,6 +19,7 @@ import (
 	"betternginx/agent/internal/php"
 	"betternginx/agent/internal/policy"
 	"betternginx/agent/internal/services"
+	"betternginx/agent/internal/update"
 )
 
 var Version = "1.0.0-dev"
@@ -34,6 +35,7 @@ type App struct {
 	Metrics  *metrics.Collector
 	Backups  *backup.Manager
 	Acme     *acme.Issuer
+	Updates  *update.Manager
 	Started  time.Time
 }
 
@@ -44,6 +46,14 @@ func New(cfg config.Config) *App {
 	a.PHP = &php.Manager{Runner: a.Runner, Services: a.Services, Extra: cfg.PHPExtraBinaries}
 	a.Backups = &backup.Manager{Dir: filepath.Join(cfg.DataDir, "backups"), KeyFile: cfg.BackupKey}
 	a.Acme = &acme.Issuer{DataDir: cfg.DataDir, Webroot: cfg.AcmeWebroot, CABundle: cfg.AcmeCABundle}
+	db := envValue(readEnvFile(cfg.RuntimeEnv), "DB_DATABASE")
+	if db == "" {
+		db = filepath.Join(cfg.DataDir, "database.sqlite")
+	}
+	a.Updates = &update.Manager{
+		InstallDir: cfg.InstallDir, DataDir: cfg.DataDir, PublicKey: cfg.UpdatePublicKey, DBPath: db,
+		EnvFile: cfg.PanelEnv, Fallback: Version, Sys: hostSystem{a},
+	}
 	a.Deployer = &files.Deployer{Policy: a.Policy, LockPath: filepath.Join(cfg.DataDir, "deploy.lock"), Hooks: files.Hooks{
 		TestNginx: func(ctx context.Context) (bool, string, error) {
 			t, err := a.Nginx.Test(ctx)

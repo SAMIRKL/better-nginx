@@ -2,7 +2,8 @@
 
 return [
 
-    'version' => env('APP_VERSION', '1.0.0-dev'),
+    // release builds write backend/VERSION; a git checkout has none
+    'version' => trim((string) @file_get_contents(base_path('VERSION'))) ?: env('APP_VERSION', '1.0.0-dev'),
 
     /*
     | How the panel talks to better-nginx-agent. The key file is shared with the
@@ -34,9 +35,10 @@ return [
     ],
 
     'update' => [
-        'manifest_url' => env('BN_UPDATE_MANIFEST_URL', 'https://download.example.com/better-nginx/latest.json'),
-        // ed25519 public key (base64) the release packages are signed with
-        'public_key' => env('BN_UPDATE_PUBLIC_KEY'),
+        // latest.json written by scripts/build-release.sh, served wherever releases are
+        // published. Empty = no feed, packages are uploaded by hand. The panel never
+        // trusts the feed: the agent checks every package against the release key.
+        'feed_url' => env('BN_UPDATE_FEED_URL'),
     ],
 
     // Setting::get() falls back to these

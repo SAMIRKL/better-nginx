@@ -50,8 +50,9 @@ type Config struct {
 	ServicePatterns []string `json:"service_patterns"`
 	StubStatusURL   string   `json:"stub_status_url"`
 
-	PHPExtraBinaries    []string `json:"php_extra_binaries"`
-	AllowPackageInstall bool     `json:"allow_package_install"`
+	PHPExtraBinaries []string `json:"php_extra_binaries"`
+	// reserved for the PHP install workflow, which is not built: no operation reads it
+	AllowPackageInstall bool `json:"allow_package_install"`
 
 	// auto | systemd | none
 	Init string `json:"init"`
@@ -59,6 +60,12 @@ type Config struct {
 	UpdatePublicKey string `json:"update_public_key"`
 	InstallDir      string `json:"install_dir"`
 	PanelUser       string `json:"panel_user"`
+	// KEY=VALUE lines the panel units load (storage, cache and db paths); updates
+	// run artisan with the same environment
+	RuntimeEnv string `json:"runtime_env"`
+	// linked as backend/.env into every release
+	PanelEnv       string `json:"panel_env"`
+	PanelHealthURL string `json:"panel_health_url"`
 
 	// skip the root-owner check on the policy file; only for the dev sandbox
 	Insecure bool `json:"insecure_dev_mode"`
@@ -73,26 +80,29 @@ func (c Config) PanelExport() string {
 
 func Defaults() Config {
 	return Config{
-		Socket:              "/run/better-nginx/agent.sock",
-		SocketGroup:         "betternginx",
-		KeyFile:             "/etc/better-nginx/agent.key",
-		BackupKey:           "/etc/better-nginx/backup.key",
-		AllowedUser:         []string{"betternginx"},
-		AuditLog:            "/var/log/better-nginx/agent-audit.log",
-		DataDir:             "/var/lib/better-nginx",
-		AcmeWebroot:         "/var/lib/better-nginx-acme",
-		ReadRoots:           []string{"/etc/nginx", "/etc/php"},
-		WriteRoots:          []string{"/etc/nginx"},
-		LogRoots:            []string{"/var/log/nginx"},
-		CertRoots:           []string{"/etc/letsencrypt", "/etc/ssl", "/etc/pki/tls", "/etc/nginx"},
-		AutoRoots:           true,
-		ManagedDirName:      "better-nginx",
-		ServicePatterns:     []string{"nginx", "openresty", "angie", "php*-fpm", "php-fpm*", "php*-php-fpm", "better-nginx-*"},
-		StubStatusURL:       "http://127.0.0.1:8089/better-nginx-status",
-		Init:                "auto",
-		InstallDir:          "/opt/better-nginx",
-		PanelUser:           "betternginx",
-		AllowPackageInstall: true,
+		Socket:          "/run/better-nginx/agent.sock",
+		SocketGroup:     "betternginx",
+		KeyFile:         "/etc/better-nginx/agent.key",
+		BackupKey:       "/etc/better-nginx/backup.key",
+		AllowedUser:     []string{"betternginx"},
+		AuditLog:        "/var/log/better-nginx/agent-audit.log",
+		DataDir:         "/var/lib/better-nginx",
+		AcmeWebroot:     "/var/lib/better-nginx-acme",
+		ReadRoots:       []string{"/etc/nginx", "/etc/php"},
+		WriteRoots:      []string{"/etc/nginx"},
+		LogRoots:        []string{"/var/log/nginx"},
+		CertRoots:       []string{"/etc/letsencrypt", "/etc/ssl", "/etc/pki/tls", "/etc/nginx"},
+		AutoRoots:       true,
+		ManagedDirName:  "better-nginx",
+		ServicePatterns: []string{"nginx", "openresty", "angie", "php*-fpm", "php-fpm*", "php*-php-fpm", "better-nginx-*"},
+		StubStatusURL:   "http://127.0.0.1:8089/better-nginx-status",
+		Init:            "auto",
+		InstallDir:      "/opt/better-nginx",
+		PanelUser:       "betternginx",
+		UpdatePublicKey: "/etc/better-nginx/release.pub.pem",
+		RuntimeEnv:      "/etc/better-nginx/runtime.env",
+		PanelEnv:        "/etc/better-nginx/panel.env",
+		PanelHealthURL:  "http://127.0.0.1:2089/up",
 	}
 }
 

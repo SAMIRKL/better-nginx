@@ -8,13 +8,19 @@ use Illuminate\Console\Command;
 
 class CreateAdminUser extends Command
 {
-    protected $signature = 'bn:admin {username : login name} {--name=Administrator} {--password= : leave empty to be asked} {--reset : reset password of an existing user}';
+    protected $signature = 'bn:admin {username : login name} {--name=Administrator} {--password= : leave empty to be asked} {--reset : reset password of an existing user}
+        {--password-stdin : read the password from stdin (keeps it out of the process list)}
+        {--if-none : do nothing when an administrator already exists (reinstalls)}';
 
     protected $description = 'Create the Better Nginx administrator (or reset its password)';
 
     public function handle()
     {
         $username = $this->argument('username');
+        if ($this->option('if-none') && User::count() > 0) {
+            $this->info('An administrator already exists, keeping it.');
+            return self::SUCCESS;
+        }
         $user = User::where('username', $username)->first();
 
         if ($user && ! $this->option('reset')) {
@@ -28,7 +34,11 @@ class CreateAdminUser extends Command
             return self::FAILURE;
         }
 
-        $password = $this->option('password') ?: $this->secret('Password (min 10 chars)');
+        $password = match (true) {
+            (bool) $this->option('password-stdin') => rtrim((string) stream_get_contents(STDIN), "\r\n"),
+            (bool) $this->option('password') => $this->option('password'),
+            default => $this->secret('Password (min 10 chars)'),
+        };
         if (strlen((string) $password) < 10) {
             $this->error('Password must be at least 10 characters.');
             return self::FAILURE;

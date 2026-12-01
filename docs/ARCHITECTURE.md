@@ -38,14 +38,14 @@ you out of the panel.
 ## 2. Repository layout
 
 ```text
-backend/     Laravel 13 API (PHP 8.4 via FrankenPHP in production)
+backend/     Laravel 13 API (bundled FrankenPHP with PHP 8.5 in production)
 frontend/    Vue 3 + TS + Vite + Pinia + Router + Tailwind 4, built into backend/public/app
 agent/       Go agent (cmd/better-nginx-agent, internal/*)
 templates/   versioned nginx + php-fpm templates the config builder renders
-installer/   install.sh, uninstall.sh, lib/*.sh
-packaging/   systemd units, Caddyfile for FrankenPHP, permissions notes, panel nginx vhost
-tests/       integration/ (docker sandbox: real nginx + multiple php-fpm) and e2e scripts
-scripts/     dev helpers (sandbox, release build)
+installer/   install.sh, uninstall.sh, better-nginx (admin command)
+packaging/   systemd units, Caddyfile for FrankenPHP, php ini, bin/php wrapper
+tests/       integration/ (docker sandbox: real nginx + php-fpm), installer/ (systemd container)
+scripts/     dev helpers (sandbox), build-release.sh, installer-test.sh
 docs/        you are here
 ```
 
@@ -140,14 +140,32 @@ to `monitoring_metrics`, written and pruned by `metrics:collect` (every minute) 
 - Experience modes (quick / standard / advanced) are a store value; components check
   `ui.isAdvanced` etc. Same API underneath, only presentation changes.
 
-## 9. Runtime alternatives
+## 9. Runtime and releases
 
-FrankenPHP (static binary, bundles PHP 8.4 + extensions) is the default — it means the
-host PHP version doesn't matter and we never touch the user's PHP installs.
-If FrankenPHP can't run (e.g. very old glibc, exotic arch), the fallback documented in
-`docs/INSTALLATION.md` is: a dedicated php-fpm pool for the panel (only if a compatible
-PHP ≥ 8.3 already exists) behind a standalone Caddy on :2087. The panel stays independent
-of the managed nginx either way.
+The panel runs on the FrankenPHP static binary shipped in the release (pinned in
+`scripts/fetch-frankenphp.sh`, currently v1.13.5 with PHP 8.5). The host's PHP version
+doesn't matter and the user's PHP installs are never touched. `bin/php` wraps
+`frankenphp php-cli` for artisan, the worker and the scheduler.
+
+There is **no fallback runtime**: if the static binary can't run (exotic arch, very old
+kernel), the installer stops at stage 9 and says so. Only `amd64` and `arm64` are built.
+
+Install layout (see INSTALLATION.md for every path):
+
+```text
+/opt/better-nginx/releases/<version>/   root owned, read only for the panel
+/opt/better-nginx/current -> releases/<version>
+/etc/better-nginx/                      policy, keys, panel.env, runtime.env, TLS
+/var/lib/better-nginx/panel/            panel database, storage, caches (betternginx)
+/var/lib/better-nginx/updates/          incoming/ (panel writable), staging, snapshots, state
+```
+
+Updates are done by the agent (`agent/internal/update`), not by the panel, because the
+panel is stopped in the middle of an update: verify the Ed25519 signature, unpack,
+stop the panel units, copy the database, switch `current`, reset Laravel's bootstrap
+caches (they hold absolute release paths), migrate as `betternginx`, start, check
+`/up`; on any failure switch back and restore the database. ADMINISTRATION.md has the
+operator side.
 
 ## 10. Deviations from the brief
 
@@ -158,7 +176,5 @@ of the managed nginx either way.
   work lives in `operations`.
 - **Policies**: single admin in v1, so authorization is "authenticated or not". There's a
   `role` column on users so roles can be added later without a migration dance.
-- **PHP installation workflow** (8.5 in the brief) needs apt + third-party repos (sury /
-  ondrej). It's implemented as an explicit, admin-triggered agent operation limited to
-  `apt-get install` of `phpX.Y-*` package names that match a strict regex; it never removes
-  or upgrades existing packages.
+- **PHP installation workflow** (8.5 in the brief) is **not built**. It needs apt and
+  third-party repos (sury / ondrej); the agent has no package manager operation at all.

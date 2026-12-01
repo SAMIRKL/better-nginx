@@ -5,7 +5,7 @@ export type BackupComponent = 'nginx_managed' | 'nginx' | 'php' | 'certs' | 'pan
 export interface Backup {
   id: number
   name: string
-  type: 'manual' | 'scheduled' | 'pre_deploy' | 'pre_restore' | 'imported'
+  type: 'manual' | 'scheduled' | 'pre_deploy' | 'pre_restore' | 'pre_update' | 'imported'
   status: 'pending' | 'completed' | 'failed' | 'restored' | 'missing'
   archive_id: string | null
   components: BackupComponent[] | null

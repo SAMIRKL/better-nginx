@@ -104,6 +104,9 @@ func serve(args []string) error {
 	defer stop()
 
 	a := app.New(cfg)
+	// after an update the agent exits and systemd starts the new binary
+	a.Updates.Restart = stop
+	a.Updates.Recover()
 	initCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	a.Init(initCtx)
 	cancel()
