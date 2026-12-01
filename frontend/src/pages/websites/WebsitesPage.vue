@@ -110,7 +110,7 @@ function target(w: Website) {
                   {{ w.primary_domain ?? w.name }}
                 </RouterLink>
                 <div class="text-xs text-slate-500">
-                  {{ w.name !== w.primary_domain ? w.name : '' }}<span v-if="w.domains.length > 1" dir="ltr"> +{{ w.domains.length - 1 }}</span>
+                  {{ w.name !== w.primary_domain ? w.name : '' }}<span v-if="w.domains.length > 1" class="ms-1" dir="ltr">+{{ w.domains.length - 1 }}</span>
                 </div>
               </td>
               <td class="text-sm">
