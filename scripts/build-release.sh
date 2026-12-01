@@ -142,6 +142,18 @@ feed.setdefault("packages", {})[arch] = {"file": file, "sha256": sha}
 json.dump(feed, open(path, "w"), indent=2)
 PY
 
+# package size for the README badge (shields.io endpoint format); only for real
+# releases, a dev build shouldn't change a committed file
+if [[ -n "${BN_SIGNING_KEY:-}" ]]; then
+  mkdir -p "$root/.github/badges"
+  python3 - "$root/.github/badges/package-$arch.json" "$(stat -c %s "$pkg")" "$arch" <<'PY'
+import json, sys
+path, size, arch = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+json.dump({"schemaVersion": 1, "label": f"package ({arch})", "message": f"{size / 1024 / 1024:.0f} MB", "color": "0f172a"},
+          open(path, "w"))
+PY
+fi
+
 # standalone installer for the download page, with the release key built in
 python3 - "$root/installer/install.sh" "$stage/packaging/release.pub.pem" "$dist/install.sh" <<'PY'
 import sys
