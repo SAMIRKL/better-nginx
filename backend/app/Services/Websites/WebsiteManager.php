@@ -155,8 +155,9 @@ class WebsiteManager
      */
     public function delete(Website $website): array
     {
-        if ($website->source === 'imported' && ! $website->isManaged()) {
-            // imported = only our record, the file belongs to the admin
+        if ($website->source === 'imported') {
+            // imported = only our record goes. The file may hold other sites too, and
+            // even after it was adopted for editing we never delete it from here
             Audit::record('website.forget', $website, ['name' => $website->name]);
             $website->delete();
             return ['website' => $website, 'deployment' => null, 'operation' => null];
@@ -292,6 +293,11 @@ class WebsiteManager
     public function deployed(Website $website, Deployment $deployment): void
     {
         $intent = $deployment->diagnostics['meta']['intent'] ?? 'update';
+        if ($intent === 'edit_config') {
+            // an imported website's own file, edited in place
+            app(ImportedSiteEditor::class)->deployed($website, $deployment);
+            return;
+        }
         $ok = $deployment->status === 'succeeded';
 
         if (! $ok) {

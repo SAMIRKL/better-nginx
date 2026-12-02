@@ -54,9 +54,14 @@ class Website extends Model
         return $this->domains->firstWhere('is_primary', true)?->name ?? $this->domains->first()?->name;
     }
 
+    /**
+     * The panel generates this website's config from its settings. An imported
+     * website stays imported even after its file was adopted: it is edited in
+     * place (ImportedSiteEditor), never re-rendered from a template.
+     */
     public function isManaged(): bool
     {
-        return $this->source === 'managed' || $this->file?->ownership === 'managed';
+        return $this->source === 'managed';
     }
 
     public function setting(string $key, mixed $default = null): mixed

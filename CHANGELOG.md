@@ -3,8 +3,25 @@
 Each `## <version>` section is packed into that release and shown on the panel's
 Updates page before installing. Newest first.
 
-## Unreleased
+## 1.0.0-rc.2 (2026-12-02)
 
+Imported websites can be edited
+- An imported website has a Configuration tab: its own server blocks as text, plus
+  quick settings (upload size, certificate, proxy target and timeouts per location).
+- Only that website's blocks are rewritten. Everything else in a shared file (maps,
+  other sites, comments) stays byte for byte, and the review shows the exact diff.
+- The first save takes the file over (snapshot, then watched for outside changes);
+  the panel asks before doing it. A change nginx refuses is rolled back like any other.
+- The other sites in the same file keep working and are found again after their lines
+  move.
+- Discovery groups `server_name example.com www.example.com; return 301
+  https://example.com...` with the https site, so the www redirect no longer becomes a
+  separate website.
+- Fixed: an adopted imported website showed the settings, security and SSL actions of
+  panel-created sites, which then failed. Deleting it gave a confusing "adopt first"
+  error; it now only forgets the record, the file is never touched.
+
+Install and uninstall
 - Uninstall closes the firewall rule the installer opened with `--open-firewall` (and
   only that one).
 - `uninstall.sh` is published next to `install.sh`, for installations too broken for

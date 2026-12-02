@@ -113,3 +113,37 @@ export interface WebsiteActionResult {
   deployment_id: number | null
   operation_id: string | null
 }
+
+/** GET /websites/{id}/config: an imported website's own blocks in its file */
+export interface ImportedLocation {
+  line: number
+  match: string
+  proxy_pass: string | null
+  proxy_read_timeout: string | null
+  proxy_connect_timeout: string | null
+  proxy_send_timeout: string | null
+  summary: string | null
+}
+
+export interface ImportedConfig {
+  path: string
+  sha256: string
+  ownership: 'discovered' | 'managed' | 'external'
+  adopt_required: boolean
+  blocks: { line: number; end_line: number; text: string; server_names: string[]; kind: 'https' | 'http' | 'redirect'; main: boolean }[]
+  others: { line: number; label: string }[]
+  settings: {
+    line: number
+    client_max_body_size: string | null
+    ssl: boolean
+    certificate: { path: string | null; key: string | null; certificate_id: number | null }
+    locations: ImportedLocation[]
+  }
+}
+
+export interface ImportedConfigPreview {
+  path: string
+  changed: boolean
+  stats: { added: number; removed: number }
+  hunks: import('./discovery').DiffHunk[]
+}

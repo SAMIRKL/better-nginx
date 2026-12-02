@@ -80,17 +80,29 @@ class Importer
     }
 
     /**
-     * For `server { listen 80; return 301 https://... }` find the ssl server with the
-     * same names in the same file. They are one website, not two.
+     * For `server { listen 80; return 301 https://... }` find the ssl server it sends
+     * people to, in the same file. They are one website, not two.
+     *
+     * Same names, or (the common www case) the redirect covers more names than the
+     * ssl block and points at one of the ssl block's names:
+     *   listen 80; server_name example.com www.example.com; return 301 https://example.com$request_uri;
      */
     public function httpsPartner(array $s, array $servers): ?array
     {
         if ($s['type'] !== 'redirect' || $s['ssl'] || ! str_contains((string) $s['return'], 'https://')) {
             return null;
         }
+        $names = array_map('strtolower', $s['server_names']);
+        // https://$host... has no fixed target, only the same-names rule applies then
+        $target = preg_match('#https://([A-Za-z0-9.-]+)#', (string) $s['return'], $m) ? strtolower($m[1]) : null;
         foreach ($servers as $other) {
-            if ($other['file'] === $s['file'] && $other['ssl'] && $other['line'] !== $s['line']
-                && array_values(array_diff($s['server_names'], $other['server_names'])) === []) {
+            if ($other['file'] !== $s['file'] || ! $other['ssl'] || $other['line'] === $s['line']) {
+                continue;
+            }
+            $otherNames = array_map('strtolower', $other['server_names']);
+            $subset = array_values(array_diff($names, $otherNames)) === [];
+            $pointsThere = $target !== null && in_array($target, $otherNames, true) && array_intersect($names, $otherNames) !== [];
+            if ($subset || $pointsThere) {
                 return $other;
             }
         }

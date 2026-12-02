@@ -20,6 +20,7 @@ import ConfigFileViewer from '@/components/config/ConfigFileViewer.vue'
 import DeploymentDetail from '@/components/config/DeploymentDetail.vue'
 import WebsiteForm from '@/components/websites/WebsiteForm.vue'
 import WebsiteSecurity from '@/components/websites/WebsiteSecurity.vue'
+import ImportedSiteConfig from '@/components/websites/ImportedSiteConfig.vue'
 import { deploymentTone } from '@/components/config/deploymentTone'
 import { websiteTone } from './websiteTone'
 import { api, ApiError } from '@/services/api'
@@ -51,6 +52,8 @@ const tabs = computed(() => [
   { key: 'overview', label: t('websites.tabs.overview') },
   ...(w.value?.managed ? [{ key: 'settings', label: t('websites.tabs.settings') }] : []),
   ...(w.value?.managed && w.value.type !== 'custom' ? [{ key: 'security', label: t('websites.tabs.security') }] : []),
+  // imported sites are edited in place, in their own file
+  ...(w.value?.source === 'imported' ? [{ key: 'config', label: t('websites.tabs.config') }] : []),
   { key: 'deployments', label: t('websites.tabs.deployments'), count: w.value?.deployments.length },
 ])
 
@@ -267,9 +270,9 @@ function openDeployment(depId: number) {
         </div>
       </div>
 
-      <div v-if="!w.managed" class="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+      <div v-if="!w.managed && tab !== 'config'" class="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
         {{ $t('websites.importedNote') }}
-        <RouterLink v-if="w.file" :to="`/config?file=${w.file.id}`" class="underline">{{ $t('websites.openInConfig') }}</RouterLink>
+        <button type="button" class="underline" @click="tab = 'config'">{{ $t('websites.editHere') }}</button>
       </div>
 
       <BnTabs v-model="tab" :tabs="tabs" />
@@ -347,6 +350,8 @@ function openDeployment(depId: number) {
       </BnCard>
 
       <WebsiteSecurity v-else-if="tab === 'security'" :website-id="w.id" :disabled="agentDown" @changed="site.run" />
+
+      <ImportedSiteConfig v-else-if="tab === 'config' && w.source === 'imported'" :website-id="w.id" :certificates="options.data.value?.certificates ?? []" @saved="site.run" />
 
       <!-- deployments -->
       <BnCard v-else-if="tab === 'deployments'" :padded="false">

@@ -100,7 +100,7 @@ from the release page does the same.
 ### 🔍 Discovery & adoption
 - nginx build, modules and full config tree (`nginx -T`)
 - PHP-FPM versions and pools, certificates, services
-- Import existing sites read only, adopt files when you're ready
+- Import existing sites, then edit them in place: only that site's server blocks change, even in a shared file
 
 ### 🌐 Websites & reverse proxy
 - Templates: static, PHP, WordPress, Laravel, Node, Next.js, websocket, proxy, custom

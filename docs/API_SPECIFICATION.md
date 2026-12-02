@@ -103,6 +103,10 @@ the `X-XSRF-TOKEN` header. "system-actions" = extra throttle for anything that t
 | POST | `/websites/{id}/preview` | same as above for an existing website with changes, diff against the deployed file |
 | POST | `/websites` | 201 `{website, deployment_id, operation_id}`; 400 validation; 422 domain conflict (`errors.code = domain_conflict`) or refused before writing |
 | PUT | `/websites/{id}` | 202 operation; managed websites only (422 for imported) |
+| GET | `/websites/{id}/config` | imported websites: `{path, sha256, ownership, adopt_required, blocks[{line, end_line, text, server_names, kind, main}], others[{line, label}], settings{line, client_max_body_size, ssl, certificate{path, key, certificate_id}, locations[{line, match, proxy_pass, proxy_*_timeout, summary}]}}` |
+| POST | `/websites/{id}/config/preview` | `{base_sha256, mode: blocks\|settings, blocks[{line, text}] \| settings{…}}` → `{path, changed, stats, hunks}`; nothing written |
+| POST | `/websites/{id}/config/test` | same body (+ `adopt`, needed the first time since the test writes the file briefly), runs `nginx -t` with the change and puts the old file back: `{ok, status, output}` |
+| PUT | `/websites/{id}/config` | same body (+ `adopt`, required the first time) → 202 `{deployment_id, operation_id}`; 422 when the file changed since `base_sha256`, nothing changed, or a block isn't a single server block |
 | GET | `/websites/{id}/security` | `{settings, editable, ssl, auth_file, capabilities}`; basic auth users come back as names only |
 | PUT | `/websites/{id}/security` | full settings object (ip rules, basic auth, rate/conn limits, headers, HSTS, TLS profile, hidden/sensitive file blocking, path rules); a user without `password` keeps the stored hash; 202 operation; refused for custom websites and for modules the build lacks |
 | GET | `/security/audit` | `{checked_websites, counts, findings[{code, severity, params, fixable, website}], at}`; reads config text only |

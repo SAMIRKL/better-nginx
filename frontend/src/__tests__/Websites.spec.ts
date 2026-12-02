@@ -204,14 +204,15 @@ describe('WebsiteDetailPage', () => {
     expect(put).toHaveBeenCalledWith('/websites/9', expect.objectContaining({ document_root: '/srv/blog/public', domains: ['blog.test'] }))
   })
 
-  it('imported sites are read only: no edit tab, no enable or clone', async () => {
+  it('imported sites have no settings form, enable or clone, but a Configuration tab', async () => {
     apiGet({ '/websites/9': { ...site, source: 'imported', managed: false, file: null, template: null } })
     const w = mount(WebsiteDetailPage, { global: { plugins: [await router('/websites/9')], stubs } })
     await flushPromises()
     const labels = w.findAll('button').map((b) => b.text())
     expect(labels.some((l) => l.includes('Settings'))).toBe(false)
     expect(labels.some((l) => l === 'Disable' || l === 'Clone')).toBe(false)
-    expect(w.text()).toContain('does not rewrite files it did not create')
+    expect(w.text()).toContain('changes replace only this website\'s own server block')
+    expect(labels).toContain('Configuration')
   })
 })
 

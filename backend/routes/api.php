@@ -12,6 +12,7 @@ use App\Http\Controllers\API\REST\V1\Dashboard\OperationController;
 use App\Http\Controllers\API\REST\V1\Dashboard\ConfigurationFileController;
 use App\Http\Controllers\API\REST\V1\Dashboard\DeploymentController;
 use App\Http\Controllers\API\REST\V1\Dashboard\WebsiteController;
+use App\Http\Controllers\API\REST\V1\Dashboard\WebsiteConfigController;
 use App\Http\Controllers\API\REST\V1\Dashboard\SecurityController;
 use App\Http\Controllers\API\REST\V1\Dashboard\BackupController;
 use App\Http\Controllers\API\REST\V1\Dashboard\UpdateController;
@@ -106,9 +107,13 @@ Route::prefix('/v1')->group(function () {
         Route::get('/backups/{backup}', [BackupController::class, 'show'])->whereNumber('backup');
         Route::get('/backups/{backup}/download', [BackupController::class, 'download'])->whereNumber('backup');
         Route::post('/websites/{website}/preview', [WebsiteController::class, 'previewUpdate'])->whereNumber('website');
+        Route::get('/websites/{website}/config', [WebsiteConfigController::class, 'show'])->whereNumber('website');
+        Route::post('/websites/{website}/config/preview', [WebsiteConfigController::class, 'preview'])->whereNumber('website');
         Route::middleware('throttle:system-actions')->group(function () {
             Route::post('/websites', [WebsiteController::class, 'store']);
             Route::put('/websites/{website}', [WebsiteController::class, 'update'])->whereNumber('website');
+            Route::post('/websites/{website}/config/test', [WebsiteConfigController::class, 'test'])->whereNumber('website');
+            Route::put('/websites/{website}/config', [WebsiteConfigController::class, 'update'])->whereNumber('website');
             Route::put('/websites/{website}/security', [SecurityController::class, 'update'])->whereNumber('website');
             Route::put('/security/settings', [SecurityController::class, 'updateSettings']);
             Route::post('/updates/download', [UpdateController::class, 'download']);

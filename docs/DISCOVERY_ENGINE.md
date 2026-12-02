@@ -112,7 +112,33 @@ upstreams, PHP versions, FPM services, unknown/invalid files, warnings) and lets
 6. run discovery again
 
 "Import" creates panel records pointing at the original file. It never rewrites it.
-Editing an imported site requires **Adopt**, which snapshots the file first.
+
+A redirect block (`listen 80; return 301 https://...`) is imported together with the
+https block it sends to when the target host is one of the https block's names and
+their names overlap, so `example.com www.example.com → https://example.com` is one
+website, not two.
+
+### Editing an imported site
+
+The website's Configuration tab edits the file in place (`ImportedSiteEditor`):
+
+- the payload carries each of the site's server blocks as its exact text plus a few
+  parsed settings; the rest of the file is only listed (`others`)
+- blocks mode: each block must still parse as exactly one `server { }`; settings mode
+  (body size, certificate, per-location `proxy_pass` and proxy timeouts) changes only
+  the lines involved, inserting a directive after `server_name` / the last directive
+  when it isn't there
+- edits are spliced into the file by byte offset, back to front; nothing outside the
+  site's blocks moves except the line numbers after it
+- `base_sha256` from the GET must still match the file on disk (422 when it changed),
+  and the deployment pins it again (`mustMatch`)
+- the first save of a file not yet managed needs `adopt: true`: snapshot + ownership
+  `managed`, then the usual pipeline (`nginx -t`, reload, rollback on failure)
+- after a successful deploy every virtual host of that file is relocated by its new
+  offset, so other imported sites in the same file keep pointing at their block
+
+Websites created in the panel are not edited here; they are rendered from their
+settings.
 
 ## Run status
 
