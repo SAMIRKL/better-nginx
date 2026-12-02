@@ -38,10 +38,15 @@ return [
     ],
 
     'update' => [
-        // latest.json written by scripts/build-release.sh, served wherever releases are
-        // published. Empty = no feed, packages are uploaded by hand. The panel never
-        // trusts the feed: the agent checks every package against the release key.
-        'feed_url' => env('BN_UPDATE_FEED_URL'),
+        // latest.json written by scripts/build-release.sh. Empty = the official GitHub
+        // releases, "off" = no feed (packages are uploaded by hand), or your own https
+        // URL. The panel never trusts the feed: the agent checks every package against
+        // the release key.
+        'feed_url' => match ($feed = trim((string) env('BN_UPDATE_FEED_URL', ''))) {
+            '' => 'https://github.com/SAMIRKL/better-nginx/releases/latest/download/latest.json',
+            'off' => null,
+            default => $feed,
+        },
     ],
 
     // Setting::get() falls back to these

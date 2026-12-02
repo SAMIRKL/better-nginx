@@ -61,17 +61,20 @@ watch(() => status.data.value?.state, (s) => { if (s?.status === 'running' && !l
 
 // ---- feed
 const feed = ref<FeedCheck | null>(null)
-async function check() {
+// quiet = the check the page does by itself on open: the result shows in the card,
+// no toast, and a feed that can't be reached isn't an error popup
+async function check(quiet = false) {
   busy.value = 'check'
   try {
     feed.value = await api.post<FeedCheck>('/updates/check')
-    if (feed.value.configured && !feed.value.newer) toast.success(t('updates.upToDate'))
+    if (!quiet && feed.value.configured && !feed.value.newer) toast.success(t('updates.upToDate'))
   } catch (e) {
-    toast.error(t('updates.checkFailed'), (e as ApiError).message)
+    if (!quiet) toast.error(t('updates.checkFailed'), (e as ApiError).message)
   } finally {
     busy.value = null
   }
 }
+watch(() => status.data.value?.feed_configured, (on) => { if (on && !feed.value && !busy.value) check(true) }, { immediate: true })
 async function downloadFromFeed() {
   busy.value = 'download'
   try {
@@ -309,7 +312,7 @@ const when = (s?: string) => (s ? new Date(s).toLocaleString() : '—')
                   <Info class="mt-0.5 h-4 w-4 shrink-0" />{{ $t('updates.noFeed') }}
                 </p>
                 <template v-else>
-                  <BnButton size="sm" :icon="RefreshCw" :loading="busy === 'check'" :disabled="!!busy || !!live" @click="check">{{ $t('updates.check') }}</BnButton>
+                  <BnButton size="sm" :icon="RefreshCw" :loading="busy === 'check'" :disabled="!!busy || !!live" @click="check()">{{ $t('updates.check') }}</BnButton>
                   <div v-if="feed && feed.configured" class="mt-3 space-y-2 text-sm">
                     <p v-if="!feed.newer" class="text-slate-600 dark:text-slate-400">{{ $t('updates.upToDate') }}</p>
                     <template v-else>

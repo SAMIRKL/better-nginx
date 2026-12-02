@@ -15,3 +15,5 @@ Schedule::command('certificates:renew')->twiceDaily(3, 15)->withoutOverlapping()
 Schedule::command('backups:scheduled')->everyTenMinutes()->withoutOverlapping();
 // one monitoring sample a minute; the retention is applied in the same run
 Schedule::command('metrics:collect')->everyMinute()->withoutOverlapping();
+// tells about a new Better Nginx version once (BN_UPDATE_FEED_URL=off turns it off); never installs
+Schedule::command('updates:check')->dailyAt('04:40')->withoutOverlapping();

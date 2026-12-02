@@ -39,9 +39,31 @@ describe('UpdatesPage', () => {
     const w = mount(UpdatesPage, { global: { stubs, plugins: await plugins() } })
     await flushPromises()
     expect(get).toHaveBeenCalledWith('/updates')
-    expect(w.text()).toContain('No update feed is set')
+    expect(w.text()).toContain('Update checks are off')
     expect(button(w, 'Check for updates')).toBeUndefined()
     expect(post).not.toHaveBeenCalled()
+  })
+
+  it('checks the feed by itself when the page opens and shows what is out', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue(status({ feed_configured: true }))
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ configured: true, version: '1.1.0', current: '1.0.0', newer: true, released_at: null, changelog: '- faster discovery', file: pkg, sha256: null })
+    const w = mount(UpdatesPage, { global: { stubs, plugins: await plugins() } })
+    await flushPromises()
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(post).toHaveBeenCalledWith('/updates/check')
+    expect(w.text()).toContain('1.1.0 is available')
+    expect(w.text()).toContain('- faster discovery')
+  })
+
+  it('a feed that can not be reached on open is not an error popup', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue(status({ feed_configured: true }))
+    vi.spyOn(api, 'post').mockRejectedValue(new ApiError('Could not read the update feed: timeout', 422, null))
+    const { useToastStore } = await import('@/stores/toast')
+    const w = mount(UpdatesPage, { global: { stubs, plugins: await plugins() } })
+    await flushPromises()
+    expect(useToastStore().items).toHaveLength(0)
+    // the button is still there to try by hand
+    expect(button(w, 'Check for updates')).toBeDefined()
   })
 
   it('warns when the server has no release key', async () => {

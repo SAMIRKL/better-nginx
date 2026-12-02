@@ -3,6 +3,17 @@
 Each `## <version>` section is packed into that release and shown on the panel's
 Updates page before installing. Newest first.
 
+## 1.0.1 (2026-12-02)
+
+- The Updates page shows new versions. The panel had no update feed unless
+  `BN_UPDATE_FEED_URL` was set by hand, so it never found any. It now uses the official
+  GitHub releases by default, checks when the Updates page opens, and leaves a
+  notification once per new version (daily check). `BN_UPDATE_FEED_URL=off` turns it
+  off; your own feed URL still works.
+- Coming from 1.0.0 or an rc: this one update has to be installed by hand (upload on
+  the Updates page, or `better-nginx update <file>`); the ones after it show up by
+  themselves.
+
 ## 1.0.0 (2026-12-02)
 
 First stable release. Compared to 1.0.0-rc.2 one fix:

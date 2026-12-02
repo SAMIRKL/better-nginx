@@ -244,7 +244,7 @@ const fa: typeof en = {
     keyMissing: 'کلید انتشار روی این سرور نیست، پس هیچ بسته‌ای بررسی یا نصب نمی‌شود. دوباره نصب کنید یا کلید عمومی را در \u2068/etc/better-nginx/release.pub.pem\u2069 بگذارید.',
     get: 'دریافت به‌روزرسانی', feed: 'فید به‌روزرسانی', check: 'بررسی به‌روزرسانی', available: 'در دسترس است',
     upToDate: 'این آخرین نسخه است.',
-    noFeed: 'فید به‌روزرسانی تنظیم نشده (\u2068BN_UPDATE_FEED_URL\u2069 در \u2068/etc/better-nginx/panel.env\u2069). به‌جای آن بسته را پایین بارگذاری کنید.',
+    noFeed: 'بررسی به‌روزرسانی خاموش است (\u2068BN_UPDATE_FEED_URL=off\u2069 در \u2068/etc/better-nginx/panel.env\u2069). به‌جای آن بسته را پایین بارگذاری کنید.',
     downloadVerify: 'دانلود و بررسی', checkFailed: 'بررسی به‌روزرسانی ممکن نشد', downloadFailed: 'دانلود ناموفق بود',
     upload: 'بارگذاری بسته', packageFile: 'بسته \u2068(.tar.gz)\u2069', signatureFile: 'امضا \u2068(.tar.gz.sig)\u2069',
     uploadVerify: 'بارگذاری و بررسی', uploading: 'در حال بارگذاری {p}٪', uploadFailed: 'بارگذاری ناموفق بود',

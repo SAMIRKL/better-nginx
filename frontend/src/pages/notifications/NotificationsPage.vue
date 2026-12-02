@@ -56,6 +56,7 @@ function link(n: PanelNotification): string | null {
   if (c.deployment_id) return '/config?tab=deployments'
   if (c.backup_id) return '/backups'
   if (n.category === 'monitoring') return '/monitoring'
+  if (n.category === 'updates') return '/updates'
   return null
 }
 

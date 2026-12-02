@@ -478,7 +478,8 @@ BN_DATA_DIR=$DATA
 BN_PANEL_EXPORT_DIR=$DATA/panel-export
 BN_PANEL_PORT=$opt_port
 BN_PANEL_INTERNAL_PORT=$opt_local_port
-# latest.json of your release host, empty = upload packages by hand
+# where the panel looks for new versions: empty = official GitHub releases,
+# off = never look (upload packages by hand), or the https URL of your own latest.json
 BN_UPDATE_FEED_URL=
 EOF
   )

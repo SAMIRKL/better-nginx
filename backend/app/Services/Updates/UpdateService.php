@@ -3,6 +3,7 @@
 namespace App\Services\Updates;
 
 use App\Models\Backup;
+use App\Models\PanelNotification;
 use App\Services\ActionRefused;
 use App\Services\Agent\AgentClient;
 use App\Services\Audit\Audit;
@@ -91,6 +92,25 @@ class UpdateService
             'file' => $pkg['file'],
             'sha256' => is_string($pkg['sha256'] ?? null) ? strtolower($pkg['sha256']) : null,
         ];
+    }
+
+    /**
+     * For the daily check: one notification per new version, never repeated.
+     * Returns the version it told about, or null.
+     */
+    public function notifyIfNewer(): ?string
+    {
+        $latest = $this->check();
+        if (! $latest['configured'] || ! $latest['newer']) {
+            return null;
+        }
+        $told = PanelNotification::where('category', 'updates')->where('context->version', $latest['version'])->exists();
+        if ($told) {
+            return null;
+        }
+        PanelNotification::raise('info', "Better Nginx {$latest['version']} is available",
+            "Running {$latest['current']}. Install it from the Updates page; a backup is taken first.", 'updates', ['version' => $latest['version']]);
+        return $latest['version'];
     }
 
     /**

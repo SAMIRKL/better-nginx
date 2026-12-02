@@ -241,7 +241,7 @@ export default {
     keyMissing: 'No release key on this server, so no package can be verified or installed. Reinstall, or put the public key in /etc/better-nginx/release.pub.pem.',
     get: 'Get an update', feed: 'Update feed', check: 'Check for updates', available: 'is available',
     upToDate: 'This is the latest version.',
-    noFeed: 'No update feed is set (BN_UPDATE_FEED_URL in /etc/better-nginx/panel.env). Upload a package below instead.',
+    noFeed: 'Update checks are off (BN_UPDATE_FEED_URL=off in /etc/better-nginx/panel.env). Upload a package below instead.',
     downloadVerify: 'Download and verify', checkFailed: 'Could not check for updates', downloadFailed: 'Download failed',
     upload: 'Upload a package', packageFile: 'Package (.tar.gz)', signatureFile: 'Signature (.tar.gz.sig)',
     uploadVerify: 'Upload and verify', uploading: 'Uploading {p}%', uploadFailed: 'Upload failed',

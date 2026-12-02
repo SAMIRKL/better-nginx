@@ -86,6 +86,40 @@ class UpdateTest extends TestCase
         $this->postJson('/api/v1/updates/check')->assertStatus(422);
     }
 
+    public function test_daily_check_tells_about_a_new_version_once(): void
+    {
+        config(['betternginx.update.feed_url' => 'https://releases.test/better-nginx/latest.json']);
+        $feed = fn (string $v) => ['version' => $v, 'packages' => [UpdateService::arch() => ['file' => "better-nginx-{$v}-linux-" . UpdateService::arch() . '.tar.gz']]];
+        Http::fake(['releases.test/*' => Http::sequence()
+            ->push($feed('1.0.0'))   // what's running: nothing to say
+            ->push($feed('1.1.0'))
+            ->push($feed('1.1.0'))   // same version the next day: not again, even once read
+            ->push($feed('1.2.0'))
+            ->push('', 503),         // feed down: no notification about it
+        ]);
+
+        $this->artisan('updates:check')->assertSuccessful()->expectsOutput('nothing new');
+        $this->assertDatabaseCount('notifications', 0);
+
+        $this->artisan('updates:check')->assertSuccessful()->expectsOutput('1.1.0 is available, notification left');
+        $this->assertDatabaseHas('notifications', ['category' => 'updates', 'level' => 'info', 'title' => 'Better Nginx 1.1.0 is available']);
+        \App\Models\PanelNotification::query()->update(['read_at' => now()]);
+        $this->artisan('updates:check')->assertSuccessful()->expectsOutput('nothing new');
+
+        $this->artisan('updates:check')->assertSuccessful();
+        $this->assertDatabaseHas('notifications', ['title' => 'Better Nginx 1.2.0 is available']);
+        $this->artisan('updates:check')->assertFailed();
+        $this->assertDatabaseCount('notifications', 2);
+    }
+
+    public function test_daily_check_is_quiet_with_the_feed_off(): void
+    {
+        Http::fake();
+        $this->artisan('updates:check')->assertSuccessful()->expectsOutput('nothing new');
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('notifications', 0);
+    }
+
     public function test_download_checks_the_feed_sha256(): void
     {
         config(['betternginx.update.feed_url' => 'https://releases.test/better-nginx/latest.json']);

@@ -79,13 +79,23 @@ Only the last update can be rolled back, and only while it's still the running r
 
 ### Update feed
 
-Set `BN_UPDATE_FEED_URL=https://<your host>/better-nginx/latest.json` in
-`/etc/better-nginx/panel.env`, then `better-nginx restart`. The panel can then check for
-and download new versions. The feed is `dist/latest.json` from the build; the package and
-`.sig` must sit next to it. The panel trusts nothing in the feed: the download is
-checked against the feed's sha256, and then by the agent against the release key like
-any upload. Without a feed the Updates page says so and offers upload only. There is no
-automatic update.
+By default the panel reads `latest.json` of the newest GitHub release
+(`https://github.com/SAMIRKL/better-nginx/releases/latest/download/latest.json`). The
+Updates page checks it when it opens, and once a day the panel leaves a notification
+when a newer version is out (once per version). Nothing is installed without you.
+
+`BN_UPDATE_FEED_URL` in `/etc/better-nginx/panel.env` changes that, followed by
+`better-nginx restart`:
+
+- empty: the official releases (default)
+- `off`: no checks at all; packages are uploaded by hand or installed with
+  `better-nginx update <file>`
+- `https://<your host>/better-nginx/latest.json`: your own feed, `dist/latest.json` from
+  the build with the package and `.sig` next to it
+
+The panel trusts nothing in the feed: the download is checked against the feed's sha256,
+and then by the agent against the release key like any upload. There is no automatic
+update.
 
 ## Keys
 
