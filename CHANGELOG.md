@@ -10,6 +10,9 @@ Updates page before installing. Newest first.
   GitHub releases by default, checks when the Updates page opens, and leaves a
   notification once per new version (daily check). `BN_UPDATE_FEED_URL=off` turns it
   off; your own feed URL still works.
+- Reading the feed and downloading a package try a dropped connection 3 times.
+- `better-nginx restart` applies changes to `/etc/better-nginx/panel.env`. The config
+  is cached, so until now an edit there did nothing.
 - Coming from 1.0.0 or an rc: this one update has to be installed by hand (upload on
   the Updates page, or `better-nginx update <file>`); the ones after it show up by
   themselves.

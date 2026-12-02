@@ -112,6 +112,22 @@ class UpdateTest extends TestCase
         $this->assertDatabaseCount('notifications', 2);
     }
 
+    public function test_a_dropped_connection_to_the_feed_is_tried_again(): void
+    {
+        \Illuminate\Support\Sleep::fake();
+        config(['betternginx.update.feed_url' => 'https://releases.test/better-nginx/latest.json']);
+        $ok = ['version' => '1.1.0', 'packages' => [UpdateService::arch() => ['file' => $this->pkg]]];
+        Http::fake(['releases.test/*' => Http::sequence()
+            ->pushFailedConnection()->push($ok)                                          // flaky: works on the 2nd try
+            ->pushFailedConnection()->pushFailedConnection()->pushFailedConnection()     // down
+            ->push('', 404)->push($ok),                                                  // an HTTP error is an answer, not retried
+        ]);
+        $this->postJson('/api/v1/updates/check')->assertOk()->assertJsonPath('data.version', '1.1.0');
+        $this->postJson('/api/v1/updates/check')->assertStatus(422)->assertJsonPath('message', fn ($m) => str_starts_with($m, 'Could not read the update feed'));
+        $this->postJson('/api/v1/updates/check')->assertStatus(422);
+        Http::assertSentCount(6);
+    }
+
     public function test_daily_check_is_quiet_with_the_feed_off(): void
     {
         Http::fake();

@@ -59,6 +59,12 @@ onBeforeUnmount(() => { if (timer) clearTimeout(timer) })
 // opened while something runs (another tab, the command line)
 watch(() => status.data.value?.state, (s) => { if (s?.status === 'running' && !live.value) follow(s) }, { immediate: true })
 
+// CHANGELOG.md is wrapped at ~88 columns for the terminal; in a narrow card that wraps
+// twice, so continuation lines (and plain paragraph lines) are joined back
+function unwrap(text: string): string {
+  return text.replace(/\n(?![\n-]|[A-Z][^\n]*\n- ) */g, ' ')
+}
+
 // ---- feed
 const feed = ref<FeedCheck | null>(null)
 // quiet = the check the page does by itself on open: the result shows in the card,
@@ -249,7 +255,7 @@ const when = (s?: string) => (s ? new Date(s).toLocaleString() : '—')
               </dl>
               <div>
                 <div class="mb-1 text-sm font-medium">{{ $t('updates.changelog') }}</div>
-                <pre v-if="selected.changelog" class="max-h-60 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60" dir="ltr">{{ selected.changelog }}</pre>
+                <pre v-if="selected.changelog" class="max-h-60 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60" dir="ltr">{{ unwrap(selected.changelog) }}</pre>
                 <p v-else class="text-xs text-slate-500">{{ $t('updates.noChangelog') }}</p>
               </div>
               <div class="flex justify-end gap-2">
@@ -317,7 +323,7 @@ const when = (s?: string) => (s ? new Date(s).toLocaleString() : '—')
                     <p v-if="!feed.newer" class="text-slate-600 dark:text-slate-400">{{ $t('updates.upToDate') }}</p>
                     <template v-else>
                       <p><span class="font-medium" dir="ltr">{{ feed.version }}</span> {{ $t('updates.available') }}</p>
-                      <pre v-if="feed.changelog" class="max-h-40 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-2 text-xs dark:bg-slate-800/60" dir="ltr">{{ feed.changelog }}</pre>
+                      <pre v-if="feed.changelog" class="max-h-40 overflow-auto whitespace-pre-wrap rounded-xl bg-slate-50 p-2 text-xs dark:bg-slate-800/60" dir="ltr">{{ unwrap(feed.changelog) }}</pre>
                       <BnButton size="sm" variant="primary" :icon="Download" :loading="busy === 'download'" :disabled="!!busy || !!live" @click="downloadFromFeed">{{ $t('updates.downloadVerify') }}</BnButton>
                     </template>
                   </div>

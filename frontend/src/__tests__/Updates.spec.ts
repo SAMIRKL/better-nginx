@@ -46,13 +46,14 @@ describe('UpdatesPage', () => {
 
   it('checks the feed by itself when the page opens and shows what is out', async () => {
     vi.spyOn(api, 'get').mockResolvedValue(status({ feed_configured: true }))
-    const post = vi.spyOn(api, 'post').mockResolvedValue({ configured: true, version: '1.1.0', current: '1.0.0', newer: true, released_at: null, changelog: '- faster discovery', file: pkg, sha256: null })
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ configured: true, version: '1.1.0', current: '1.0.0', newer: true, released_at: null, changelog: 'Fixes\n- faster\n  discovery\n- less memory', file: pkg, sha256: null })
     const w = mount(UpdatesPage, { global: { stubs, plugins: await plugins() } })
     await flushPromises()
     expect(post).toHaveBeenCalledTimes(1)
     expect(post).toHaveBeenCalledWith('/updates/check')
     expect(w.text()).toContain('1.1.0 is available')
-    expect(w.text()).toContain('- faster discovery')
+    // wrapped lines joined, list items kept apart
+    expect(w.find('pre').text()).toBe('Fixes\n- faster discovery\n- less memory')
   })
 
   it('a feed that can not be reached on open is not an error popup', async () => {

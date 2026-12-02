@@ -18,7 +18,7 @@ usage: better-nginx <command>
   rollback [--yes]           go back to the release before the last update
   history                    past updates and rollbacks
   reset-password [USER]      set a new password for the administrator
-  restart                    restart the panel, worker and scheduler
+  restart                    apply panel.env, restart the panel, worker and scheduler
   logs [UNIT]                follow the journal of the Better Nginx services
   uninstall [options]        remove Better Nginx (see: better-nginx uninstall --help)
 EOF
@@ -132,7 +132,11 @@ case "${1:-}" in
     read -r -s -p "Again: " pw2; echo
     [[ "$pw" == "$pw2" ]] || { echo "passwords differ" >&2; exit 1; }
     printf '%s\n' "$pw" | artisan bn:admin "$user" --reset --password-stdin ;;
-  restart) need_root; systemctl restart better-nginx-panel better-nginx-worker better-nginx-scheduler; echo restarted ;;
+  restart)
+    need_root
+    # config is cached at install/update; without this an edited panel.env is ignored
+    artisan optimize >/dev/null || { echo "artisan optimize failed, panel.env not applied" >&2; exit 1; }
+    systemctl restart better-nginx-panel better-nginx-worker better-nginx-scheduler; echo restarted ;;
   logs) journalctl -f -u "${2:-better-nginx-*}" ;;
   uninstall) need_root; shift; exec "$PREFIX/current/installer/uninstall.sh" "$@" ;;
   -h|--help|help|"") usage ;;

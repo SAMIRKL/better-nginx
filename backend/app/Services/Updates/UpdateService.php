@@ -9,6 +9,8 @@ use App\Services\Agent\AgentClient;
 use App\Services\Audit\Audit;
 use App\Services\Backups\BackupService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -72,7 +74,7 @@ class UpdateService
             throw new ActionRefused('BN_UPDATE_FEED_URL must be an https URL.');
         }
         try {
-            $feed = Http::timeout(15)->accept('application/json')->get($url)->throw()->json();
+            $feed = $this->http(15)->accept('application/json')->get($url)->throw()->json();
         } catch (\Throwable $e) {
             throw new ActionRefused('Could not read the update feed: ' . $e->getMessage());
         }
@@ -127,7 +129,7 @@ class UpdateService
         foreach ([$latest['file'] . '.sig', $latest['file']] as $file) {
             $tmp = $dir . '/.' . $file . '.part';
             try {
-                Http::timeout(600)->withOptions(['sink' => $tmp])->get($base . rawurlencode($file))->throw();
+                $this->http(600)->withOptions(['sink' => $tmp])->get($base . rawurlencode($file))->throw();
             } catch (\Throwable $e) {
                 @unlink($tmp);
                 throw new ActionRefused("Download of {$file} failed: " . $e->getMessage());
@@ -141,6 +143,16 @@ class UpdateService
         }
         Audit::record('update.downloaded', null, ['file' => $latest['file']]);
         return $this->inspect($latest['file']);
+    }
+
+    /**
+     * Connections to GitHub fail now and then (and more often on some networks), so a
+     * failed connection is tried 3 times. An HTTP error answer is not retried.
+     */
+    protected function http(int $timeout): PendingRequest
+    {
+        return Http::timeout($timeout)->connectTimeout(10)
+            ->retry(3, 2000, fn ($e) => $e instanceof ConnectionException, throw: false);
     }
 
     public function upload(UploadedFile $package, UploadedFile $signature): array
