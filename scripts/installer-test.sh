@@ -34,7 +34,7 @@ trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
 for _ in $(seq 1 30); do inside systemctl is-system-running 2>/dev/null | grep -qE 'running|degraded' && break; sleep 1; done
 
 docker cp "$root/tests/installer/server-checks.sh" "$name:/root/"
-for f in "$(pkg $v1)" "$(pkg $v1).sig" "$(pkg $v2)" "$(pkg $v2).sig" "$out/install.sh"; do docker cp "$f" "$name:/root/"; done
+for f in "$(pkg $v1)" "$(pkg $v1).sig" "$(pkg $v2)" "$(pkg $v2).sig" "$out/install.sh" "$out/uninstall.sh"; do docker cp "$f" "$name:/root/"; done
 
 step "existing server"
 expect checks prepare
@@ -80,14 +80,22 @@ step "uninstall (keeps data)"
 expect inside better-nginx uninstall --yes
 expect checks uninstalled
 
-step "install again over the kept data, with a panel domain"
-expect inside bash /root/install.sh --package "/root/$(basename "$(pkg $v1)")" --yes --domain panel.test
+step "install again over the kept data, with a panel domain and --open-firewall"
+# ufw on, with a rule of the admin's own that the uninstaller must leave alone
+# (only the container's network namespace, never this machine)
+inside sh -c 'ufw allow 22/tcp >/dev/null && ufw --force enable >/dev/null'
+expect inside bash /root/install.sh --package "/root/$(basename "$(pkg $v1)")" --yes --domain panel.test --open-firewall
 expect checks installed
 expect checks domain
+expect checks firewall-open
 
-step "uninstall --purge --remove-nginx-config"
-expect inside bash /opt/better-nginx/current/installer/uninstall.sh --purge --remove-nginx-config --yes
+step "uninstall --purge --remove-nginx-config with the standalone uninstall.sh"
+expect inside bash /root/uninstall.sh --purge --remove-nginx-config --yes
 expect checks purged
+
+step "uninstall again: nothing left"
+if out="$(inside bash /root/uninstall.sh --yes)" && grep -q "not installed" <<<"$out"; then echo "  ok   says not installed"
+else echo "  FAIL $out"; failed=1; fi
 
 step "result on $base"
 [[ $failed -eq 0 ]] && echo "all checks passed" || { echo "SOME CHECKS FAILED"; exit 1; }

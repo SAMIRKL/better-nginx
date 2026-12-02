@@ -3,6 +3,13 @@
 Each `## <version>` section is packed into that release and shown on the panel's
 Updates page before installing. Newest first.
 
+## Unreleased
+
+- Uninstall closes the firewall rule the installer opened with `--open-firewall` (and
+  only that one).
+- `uninstall.sh` is published next to `install.sh`, for installations too broken for
+  `better-nginx uninstall`; it says so when nothing is installed.
+
 ## 1.0.0-rc.1 (2026-12-01)
 
 First release candidate. Tested in containers on Ubuntu 22.04 / 24.04 and Debian 12 / 13

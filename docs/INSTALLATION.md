@@ -165,7 +165,22 @@ sudo better-nginx uninstall --purge                 # also data, keys, logs, use
   `/var/lib/better-nginx` (deleting them would break nginx on its next reload). Combine
   with `--remove-nginx-config`, or move those sites to other certificates first.
 
+* Firewall: if the installer opened the panel port (`--open-firewall`), that rule is
+  closed again, whatever the options. It's recorded in `/etc/better-nginx/firewall` at
+  install time, so rules you added yourself are never touched.
+
 A report goes to `/root/better-nginx-uninstall-<time>.txt`.
+
+When the installation is too broken for the `better-nginx` command (say `/opt/better-nginx`
+was deleted by hand), use the standalone copy from the release page. It takes the same
+options and doesn't need anything from the installed program:
+
+```bash
+curl -fsSLO https://github.com/SAMIRKL/better-nginx/releases/latest/download/uninstall.sh
+sudo bash uninstall.sh                # or --remove-nginx-config / --purge
+```
+
+Run on a server where nothing is left, it says so and exits.
 
 ## Building a release
 

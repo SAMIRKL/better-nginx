@@ -601,6 +601,11 @@ if [[ $opt_no_direct -eq 1 ]]; then
 elif [[ -n "$fw" && $opt_open_fw -eq 1 ]]; then
   if [[ $fw == ufw ]]; then run ufw allow "$opt_port/tcp" comment "Better Nginx panel"
   else run firewall-cmd --permanent --add-port="$opt_port/tcp"; run firewall-cmd --reload; fi
+  # remembered so the uninstaller closes exactly the rules we opened and nothing the
+  # admin opened; one line per rule, a reinstall on another port adds a line
+  rule="$fw $opt_port/tcp"
+  grep -qxF "$rule" "$ETC/firewall" 2>/dev/null || printf '%s\n' "$rule" >> "$ETC/firewall"
+  chmod 0644 "$ETC/firewall"
   note "Firewall:    $fw now allows $opt_port/tcp"
 elif [[ -n "$fw" ]]; then
   warn "$fw is active and was not changed; allow $opt_port/tcp to reach the panel (or re-run with --open-firewall)"

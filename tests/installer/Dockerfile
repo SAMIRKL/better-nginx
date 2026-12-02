@@ -4,7 +4,7 @@ ARG BASE=ubuntu:24.04
 FROM ${BASE}
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
- && apt-get install -y --no-install-recommends systemd systemd-sysv dbus ca-certificates curl iproute2 openssl nginx php-fpm procps \
+ && apt-get install -y --no-install-recommends systemd systemd-sysv dbus ca-certificates curl iproute2 openssl nginx php-fpm procps ufw \
  && rm -rf /var/lib/apt/lists/* \
  && systemctl mask getty.target systemd-logind.service console-getty.service
 STOPSIGNAL SIGRTMIN+3

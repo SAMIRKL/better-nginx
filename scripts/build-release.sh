@@ -16,6 +16,7 @@
 #   better-nginx-<version>-linux-<arch>.tar.gz       the release
 #   better-nginx-<version>-linux-<arch>.tar.gz.sig   signed statement (see agent/internal/update)
 #   latest.json                                      update feed entry for the panel
+#   uninstall.sh                                     standalone uninstaller
 set -euo pipefail
 
 version="${1:?usage: build-release.sh <version> [amd64|arm64]}"
@@ -165,6 +166,8 @@ s = s.replace(line, 'BN_RELEASE_PUBKEY="' + open(key).read().strip() + '"')
 open(out, "w").write(s)
 PY
 chmod 0755 "$dist/install.sh"
+# and the uninstaller on its own, for when the installed copy is broken or gone
+install -m 0755 "$root/installer/uninstall.sh" "$dist/uninstall.sh"
 
 rm -rf "$dist/build"
 log "done"

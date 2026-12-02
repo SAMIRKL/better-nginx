@@ -10,6 +10,9 @@
 #   --purge                 also delete panel data, settings, keys, backups, logs and
 #                           the betternginx user
 #   --yes                   don't ask
+#
+# Also runs on its own (uninstall.sh from the release page), for an installation whose
+# /opt/better-nginx is already broken or gone.
 set -Eeuo pipefail
 
 PREFIX=/opt/better-nginx
@@ -30,6 +33,17 @@ for a in "$@"; do
   esac
 done
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
+
+# nothing of ours left: say so instead of "removing" things that aren't there
+found=0
+for p in "$PREFIX" "$ETC" "$DATA" "$LOGDIR" /usr/local/sbin/better-nginx /var/lib/better-nginx-acme; do
+  [[ -e "$p" || -L "$p" ]] && found=1
+done
+for u in "${UNITS[@]}"; do [[ -e "/etc/systemd/system/$u.service" ]] && found=1; done
+if [[ $found -eq 0 ]]; then
+  echo "Better Nginx is not installed on this server (nothing found to remove)."
+  exit 0
+fi
 
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 report=()
@@ -88,6 +102,25 @@ for u in "${UNITS[@]}"; do
 done
 systemctl daemon-reload
 note "services stopped and removed"
+
+# only the rules the installer opened (--open-firewall) and wrote down; the panel port
+# serves nothing any more
+if [[ -f "$ETC/firewall" ]]; then
+  while read -r fw port; do
+    [[ "$port" =~ ^[0-9]+/tcp$ ]] || continue
+    case "$fw" in
+      ufw)
+        if command -v ufw >/dev/null && ufw --force delete allow "$port" >/dev/null 2>&1; then note "firewall: ufw rule for $port removed"
+        else note "firewall: could not remove the ufw rule for $port, check 'ufw status'"; fi ;;
+      firewalld)
+        if command -v firewall-cmd >/dev/null && firewall-cmd --permanent --remove-port="$port" >/dev/null 2>&1; then
+          firewall-cmd --reload >/dev/null 2>&1 || true
+          note "firewall: firewalld port $port closed"
+        else note "firewall: could not close $port in firewalld, check 'firewall-cmd --list-ports'"; fi ;;
+    esac
+  done < "$ETC/firewall"
+  rm -f "$ETC/firewall"
+fi
 
 rm -f /usr/local/sbin/better-nginx
 rm -rf "$PREFIX"

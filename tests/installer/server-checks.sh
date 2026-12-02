@@ -143,7 +143,13 @@ NGX
     check "nginx -t" nginx -t
     check "legacy site still served" legacy_ok ;;
 
+  firewall-open)
+    check "ufw allows the panel port" sh -c "ufw status | grep -q '^2087/tcp .*ALLOW'"
+    check "rule recorded for the uninstaller" grep -qx 'ufw 2087/tcp' /etc/better-nginx/firewall ;;
+
   purged)
+    check "ufw rule for the panel port closed" sh -c "! ufw status | grep -q '^2087/tcp'"
+    check "the admin's own ufw rule kept" sh -c "ufw status | grep -q '^22/tcp .*ALLOW'"
     check "data gone" test ! -e /var/lib/better-nginx
     check "settings gone" test ! -e /etc/better-nginx
     check "user gone" bash -c '! getent passwd betternginx'

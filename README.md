@@ -78,6 +78,19 @@ Options (custom port, panel domain, your own certificate, firewall…) are in
 [docs/INSTALLATION.md](docs/INSTALLATION.md). Updating later is one click on the Updates
 page, or `better-nginx update <file>` on the server.
 
+### Uninstall
+
+```bash
+sudo better-nginx uninstall                         # program only: websites keep running, data and keys stay
+sudo better-nginx uninstall --remove-nginx-config   # also the panel's nginx files (saved to /root first)
+sudo better-nginx uninstall --purge                 # also data, keys, backups, logs and the service user
+```
+
+Your websites, nginx and PHP are never removed. A firewall rule opened by the installer is
+closed again. If the installation is too broken for the `better-nginx` command, the
+standalone [`uninstall.sh`](https://github.com/SAMIRKL/better-nginx/releases/latest/download/uninstall.sh)
+from the release page does the same.
+
 ## 🧩 Features
 
 <table>
