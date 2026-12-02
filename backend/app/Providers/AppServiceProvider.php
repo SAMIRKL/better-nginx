@@ -20,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
                 config('betternginx.agent.socket'),
                 config('betternginx.agent.key_file'),
                 config('betternginx.agent.timeout'),
+                $this->app->runningInConsole() ? (int) config('betternginx.agent.restart_grace') : 0,
             );
         });
     }

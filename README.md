@@ -51,15 +51,15 @@ that already has sites on it:
 On Ubuntu 22.04 / 24.04 or Debian 12 / 13 (amd64, systemd), as root:
 
 ```bash
-curl -fsSLO https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0-rc.1/install.sh
-sudo bash install.sh --url https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0-rc.1/better-nginx-1.0.0-rc.1-linux-amd64.tar.gz
+curl -fsSLO https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0/install.sh
+sudo bash install.sh --url https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0/better-nginx-1.0.0-linux-amd64.tar.gz
 ```
 
 The installer checks the package's Ed25519 signature, leaves your existing nginx, PHP and
 websites alone, and at the end prints the panel address and a one-time admin password:
 
 ```text
-Better Nginx 1.0.0-rc.1 is installed.
+Better Nginx 1.0.0 is installed.
 
   Panel:     https://203.0.113.10:2087
   Login:     admin
@@ -69,9 +69,9 @@ Better Nginx 1.0.0-rc.1 is installed.
 
 | Download | What it is |
 |----------|------------|
-| [`better-nginx-1.0.0-rc.1-linux-amd64.tar.gz`](https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0-rc.1/better-nginx-1.0.0-rc.1-linux-amd64.tar.gz) | the release: panel, agent, FrankenPHP runtime |
-| [`….tar.gz.sig`](https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0-rc.1/better-nginx-1.0.0-rc.1-linux-amd64.tar.gz.sig) | Ed25519 signature over version, architecture and sha256 |
-| [`install.sh`](https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0-rc.1/install.sh) | installer with the release public key built in |
+| [`better-nginx-1.0.0-linux-amd64.tar.gz`](https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0/better-nginx-1.0.0-linux-amd64.tar.gz) | the release: panel, agent, FrankenPHP runtime |
+| [`….tar.gz.sig`](https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0/better-nginx-1.0.0-linux-amd64.tar.gz.sig) | Ed25519 signature over version, architecture and sha256 |
+| [`install.sh`](https://github.com/SAMIRKL/better-nginx/releases/download/v1.0.0/install.sh) | installer with the release public key built in |
 | [`latest.json`](https://github.com/SAMIRKL/better-nginx/releases/latest/download/latest.json) | update feed for the panel |
 
 Options (custom port, panel domain, your own certificate, firewall…) are in
@@ -197,7 +197,7 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SECURITY_MODEL.md
 
 ## 🧪 Project status
 
-**1.0.0-rc.1 is a release candidate.** It's tested, but not yet on real servers:
+**1.0.0 is the first stable release.** It's tested, but not yet on real servers:
 
 - ✅ Install, update, rollback, uninstall and purge pass in a systemd container on Ubuntu 22.04 / 24.04 and Debian 12 / 13, with an existing nginx + PHP-FPM site that stays byte-for-byte unchanged
 - ✅ Backend, frontend and agent test suites; deployments tested against real nginx and PHP-FPM in a container

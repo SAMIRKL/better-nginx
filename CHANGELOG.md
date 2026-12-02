@@ -3,6 +3,33 @@
 Each `## <version>` section is packed into that release and shown on the panel's
 Updates page before installing. Newest first.
 
+## 1.0.0 (2026-12-02)
+
+First stable release. Compared to 1.0.0-rc.2 one fix:
+
+- Right after an update the agent restarts itself on the new binary. A job that ran in
+  those few seconds (discovery, saving a website...) failed with "agent is not
+  reachable". Jobs now wait up to 10 seconds for the agent to come back
+  (`BN_AGENT_RESTART_GRACE`). Only requests that never reached the agent are retried;
+  a timeout is not, so an operation is never sent twice. Web requests don't wait.
+
+What's in 1.0.0
+- Installer for Ubuntu 22.04 / 24.04 and Debian 12 / 13 (amd64) that never installs,
+  upgrades or replaces nginx or PHP and leaves existing websites alone; signed packages,
+  signed updates with backup and automatic rollback, uninstaller.
+- Discovery of an existing server (nginx, PHP-FPM, certificates, services), import of
+  existing websites, and editing them in place: only that site's server blocks change.
+- Websites from templates, reverse proxy, upstreams, SSL (Let's Encrypt HTTP-01 and
+  Cloudflare DNS-01), PHP-FPM pools, security settings, config editor, logs, monitoring,
+  backups, service manager. Every change goes through `nginx -t` and rolls back on failure.
+- English and Persian (RTL), light and dark.
+
+Tested
+- Install, update (rc.1 -> rc.2 -> 1.0.0), rollback, uninstall and purge in systemd
+  containers on Ubuntu 22.04 / 24.04 and Debian 12 / 13, with an existing nginx + PHP
+  site; backend, frontend and agent test suites; deployments against real nginx.
+- Not yet on a real VM or cloud server. arm64 is not built.
+
 ## 1.0.0-rc.2 (2026-12-02)
 
 Imported websites can be edited

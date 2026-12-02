@@ -15,6 +15,9 @@ return [
         'timeout' => (int) env('BN_AGENT_TIMEOUT', 30),
         // acme / backups can take a while
         'long_timeout' => (int) env('BN_AGENT_LONG_TIMEOUT', 300),
+        // the agent restarts itself right after an update; jobs (not web requests)
+        // wait this many seconds for it to come back instead of failing
+        'restart_grace' => (int) env('BN_AGENT_RESTART_GRACE', 10),
     ],
 
     // dir name created inside the nginx conf dir for our files, e.g. /etc/nginx/better-nginx
